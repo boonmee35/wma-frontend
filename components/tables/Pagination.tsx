@@ -1,57 +1,93 @@
-type PaginationProps = {
+import React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+interface PaginationProps {
   currentPage: number;
   totalPages: number;
+  totalItems?: number;
+  itemsPerPage?: number;
   onPageChange: (page: number) => void;
-};
+}
 
-const Pagination: React.FC<PaginationProps> = ({
+export default function Pagination({
   currentPage,
   totalPages,
+  totalItems,
+  itemsPerPage = 10,
   onPageChange,
-}) => {
-  const pagesAroundCurrent = Array.from(
-    { length: 5 },
-    (_, i) => currentPage - 2 + i
-  ).filter((page) => page >= 1 && page <= totalPages);
+}: PaginationProps) {
+  // Calculate showing range (e.g., Showing 1-10 of 50)
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems || 0);
+
+  // Helper to generate page numbers (Simple version)
+  const getPageNumbers = () => {
+    const pages = [];
+    // Show max 5 pages logic can be added here, keeping it simple for now
+    const maxButtons = 5;
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + maxButtons - 1);
+
+    if (end - start < maxButtons - 1) {
+      start = Math.max(1, end - maxButtons + 1);
+    }
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
+  };
+
+  if (totalPages <= 0) return null;
 
   return (
-    <div className="flex items-center justify-end m-4">
-      <button
-        type="button"
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="mr-2.5 flex items-center h-10 justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] text-sm"
-      >
-        ย้อนกลับ
-      </button>
-      <div className="flex items-center gap-2">
-        {currentPage > 3 && <span className="px-2">...</span>}
-        {pagesAroundCurrent.map((page) => (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2">
+      {/* Info Text */}
+      {totalItems !== undefined && (
+        <div className="text-sm text-gray-500">
+          แสดง <span className="font-semibold text-gray-900">{startItem}</span>{" "}
+          ถึง <span className="font-semibold text-gray-900">{endItem}</span>{" "}
+          จากทั้งหมด{" "}
+          <span className="font-semibold text-gray-900">{totalItems}</span>{" "}
+          รายการ
+        </div>
+      )}
+
+      {/* Controls */}
+      <div className="flex items-center gap-1">
+        {/* Previous Button */}
+        <button
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-[#003B71] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <ChevronLeft size={18} />
+        </button>
+
+        {/* Page Numbers */}
+        {getPageNumbers().map((page) => (
           <button
             key={page}
-            type="button"
             onClick={() => onPageChange(page)}
-            className={`px-4 py-2 rounded ${
+            className={`min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium transition-colors ${
               currentPage === page
-                ? "bg-brand-500 text-white"
-                : "text-gray-700 dark:text-gray-400"
-            } flex w-10 items-center justify-center h-10 rounded-lg text-sm font-medium hover:bg-blue-500/[0.08] hover:text-brand-500 dark:hover:text-brand-500`}
+                ? "bg-[#003B71] text-white shadow-sm"
+                : "text-gray-600 hover:bg-gray-100 border border-transparent hover:border-gray-200"
+            }`}
           >
             {page}
           </button>
         ))}
-        {currentPage < totalPages - 2 && <span className="px-2">...</span>}
+
+        {/* Next Button */}
+        <button
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-[#003B71] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="ml-2.5 flex items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-gray-700 shadow-theme-xs text-sm hover:bg-gray-50 h-10 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
-      >
-        ถัดไป
-      </button>
     </div>
   );
-};
-
-export default Pagination;
+}

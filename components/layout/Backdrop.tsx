@@ -2,14 +2,14 @@ import { useSidebar } from "@/context/SidebarContext";
 import React from "react";
 
 const Backdrop: React.FC = () => {
-  const { isMobileOpen, toggleMobileSidebar } = useSidebar();
+  const { isMobileMenuOpen, toggleMobileMenu } = useSidebar();
 
-  if (!isMobileOpen) return null;
+  if (!isMobileMenuOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-40 bg-gray-900/50 lg:hidden"
-      onClick={toggleMobileSidebar}
+      onClick={toggleMobileMenu}
     />
   );
 };

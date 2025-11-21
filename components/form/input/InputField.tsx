@@ -6,6 +6,7 @@ import { useController, Control } from "react-hook-form";
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   name: string;
   control: Control<any>;
+  label?: string;
   success?: boolean;
   error?: boolean;
   errorMessage?: string;
@@ -14,11 +15,14 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   formatOnBlur?: boolean;
   disabled?: boolean;
   rightIcon?: ReactNode;
+  fullWidth?: boolean;
+  // Note: 'required' มีอยู่แล้วใน React.InputHTMLAttributes แต่เราจะดึงมาใช้
 }
 
 const Input: React.FC<InputProps> = ({
   name,
   control,
+  label,
   type = "text",
   className = "",
   success,
@@ -29,31 +33,22 @@ const Input: React.FC<InputProps> = ({
   formatOnBlur = true,
   disabled,
   rightIcon,
+  fullWidth = true,
+  required, // 1. ดึง required ออกมาใช้
   ...rest
 }) => {
   const {
     field: { value, onChange, onBlur, ref },
   } = useController({ name, control });
-  let inputClasses = `h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 ${className}`;
 
-  // Add styles for the different states
-  if (disabled) {
-    inputClasses += ` text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
-  } else if (error) {
-    inputClasses += ` text-error-800 border-error-500 focus:ring-3 focus:ring-error-500/10  dark:text-error-400 dark:border-error-500`;
-  } else if (success) {
-    inputClasses += ` text-success-500 border-success-400 focus:ring-success-500/10 focus:border-success-300  dark:text-success-400 dark:border-success-500`;
-  } else {
-    inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800`;
-  }
   const [displayValue, setDisplayValue] = useState<string>("");
-  const [isFocused, setIsFocused] = useState<boolean>(false); // ✅ เช็คว่ากำลัง focus อยู่หรือเปล่า
+  const [isFocused, setIsFocused] = useState<boolean>(false);
 
+  // --- Number Formatting Logic (เหมือนเดิม) ---
   const formatNumber = (val: string | number) => {
     if (val === null || val === undefined || val === "") return "";
     const num = typeof val === "string" ? parseFloat(val) : val;
     if (isNaN(num)) return String(val);
-
     return num.toLocaleString("th-TH", {
       minimumFractionDigits: decimalPlaces,
       maximumFractionDigits: decimalPlaces,
@@ -68,10 +63,8 @@ const Input: React.FC<InputProps> = ({
     return !isNaN(num);
   };
 
-  // ✅ sync ค่า value จาก form -> displayValue (แต่ไม่ทำตอน focus)
   useEffect(() => {
-    if (isFocused) return; // ✅ ถ้ากำลัง focus อยู่ ไม่ต้อง format
-
+    if (isFocused) return;
     if (type === "number" && formatOnBlur) {
       if (shouldFormat(value)) {
         setDisplayValue(formatNumber(value));
@@ -85,7 +78,6 @@ const Input: React.FC<InputProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
-
     if (type === "number") {
       const rawValue = removeCommas(inputValue);
       setDisplayValue(inputValue);
@@ -97,16 +89,15 @@ const Input: React.FC<InputProps> = ({
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    setIsFocused(true); // ✅ บอกว่ากำลัง focus
+    setIsFocused(true);
     if (type === "number" && formatOnBlur) {
       const rawValue = removeCommas(e.target.value);
-      // ✅ แสดงค่าดิบที่มีทศนิยม (ไม่ตัดทิ้ง)
       setDisplayValue(rawValue);
     }
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    setIsFocused(false); // ✅ บอกว่าออกจาก focus แล้ว
+    setIsFocused(false);
     if (type === "number" && formatOnBlur) {
       const rawValue = removeCommas(e.target.value);
       if (shouldFormat(rawValue)) {
@@ -119,33 +110,73 @@ const Input: React.FC<InputProps> = ({
     onBlur();
   };
 
+  // --- Styling ---
+  let inputClasses = `
+    flex h-11 w-full rounded-lg border px-3 py-2 text-sm transition-all duration-200
+    placeholder:text-gray-400 
+    focus:outline-none focus:ring-2 focus:ring-offset-0
+    disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200
+  `;
+
+  if (error) {
+    inputClasses += ` border-red-300 bg-red-50 text-red-900 focus:border-red-500 focus:ring-red-200`;
+  } else if (success) {
+    inputClasses += ` border-green-300 bg-green-50 text-green-900 focus:border-green-500 focus:ring-green-200`;
+  } else {
+    inputClasses += ` border-gray-300 bg-white text-gray-900 focus:border-[#003B71] focus:ring-[#003B71]/20`;
+  }
+
+  inputClasses += ` ${className}`;
+
   return (
-    <div className="w-full">
-      <div className="relative flex items-center">
+    <div className={`${fullWidth ? "w-full" : "w-auto"} space-y-1.5`}>
+      {/* Label Area */}
+      {label && (
+        <label
+          className={`block text-sm font-semibold tracking-wide ${
+            error ? "text-red-600" : "text-gray-700"
+          }`}
+        >
+          {label}
+          {/* 2. เพิ่มเงื่อนไขแสดงดอกจันสีแดง */}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
+
+      {/* Input Wrapper */}
+      <div className="relative">
         <input
           {...rest}
           type={type === "number" ? "text" : type}
           name={name}
           disabled={disabled}
+          required={required} // 3. ส่งค่า required ไปยัง input จริงด้วย
           ref={ref}
           value={displayValue}
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          className={`${inputClasses} ${rightIcon ? "pr-10" : ""}`} // ✅ เผื่อพื้นที่ด้านขวา
+          className={`${inputClasses} ${rightIcon ? "pr-10" : ""}`}
         />
+
+        {/* Right Icon */}
         {rightIcon && (
-          <div className="absolute right-4 top-1/2 -translate-y-[45%] flex items-center cursor-pointer">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center">
             {rightIcon}
           </div>
         )}
       </div>
 
-      {errorMessage ? (
-        <p className="mt-1.5 text-xs text-error-500">{errorMessage}</p>
-      ) : hint ? (
-        <p className="mt-1.5 text-xs text-gray-500">{hint}</p>
-      ) : null}
+      {/* Helper Text / Error Message */}
+      {(errorMessage || hint) && (
+        <p
+          className={`text-xs mt-1 ${
+            error ? "text-red-500 font-medium" : "text-gray-500"
+          }`}
+        >
+          {errorMessage || hint}
+        </p>
+      )}
     </div>
   );
 };

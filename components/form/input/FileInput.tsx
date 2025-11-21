@@ -2,10 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import { useController, Control } from "react-hook-form";
+import { FileText, X, Image as ImageIcon, Trash2 } from "lucide-react";
 
 interface FileInputProps {
   name: string;
   control: Control<any>;
+  label?: string;
+  required?: boolean;
   className?: string;
   error?: boolean;
   errorMessage?: string;
@@ -14,14 +17,18 @@ interface FileInputProps {
   multiple?: boolean;
   disabled?: boolean;
   maxWidth?: number;
-  onOldFilesChange?: (files: { path: string; name: string }[]) => void;
+  // Props สำหรับจัดการไฟล์เก่า
   imagePath?: { path: string; name: string }[];
-  onResetRef?: (resetFn: () => void) => void; // ✅ เพิ่ม prop นี้
+  onOldFilesChange?: (files: { path: string; name: string }[]) => void;
+  // Props สำหรับ Reset (Optional)
+  onResetRef?: (resetFn: () => void) => void;
 }
 
 const FileInput: React.FC<FileInputProps> = ({
   name,
   control,
+  label,
+  required,
   className = "",
   error,
   errorMessage,
@@ -32,7 +39,7 @@ const FileInput: React.FC<FileInputProps> = ({
   maxWidth = 800,
   onOldFilesChange,
   imagePath,
-  onResetRef, // ✅ รับ prop
+  onResetRef,
 }) => {
   const {
     field: { onChange, ref },
@@ -40,27 +47,34 @@ const FileInput: React.FC<FileInputProps> = ({
     name,
     control,
     defaultValue: [] as File[],
+    rules: {
+      required:
+        required && (!imagePath || imagePath.length === 0)
+          ? "กรุณาเลือกไฟล์"
+          : false,
+    },
   });
 
   const [files, setFiles] = useState<File[]>([]);
   const [apiFiles, setApiFiles] = useState<{ path: string; name: string }[]>(
     []
   );
-  const baseUrl = `/api/uploads/`;
+  const baseUrl = `/api/uploads/`; // ปรับ Base URL ตามจริง
 
-  // ✅ สร้างฟังก์ชันรีเซ็ต
+  // --- Reset Logic ---
   const resetNewFiles = () => {
     setFiles([]);
     onChange([]);
   };
 
-  // ✅ ส่งฟังก์ชันรีเซ็ตกลับไปให้ parent
   useEffect(() => {
     if (onResetRef) {
       onResetRef(resetNewFiles);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onResetRef]);
 
+  // --- Sync Old Files ---
   useEffect(() => {
     if (Array.isArray(imagePath)) {
       setApiFiles(imagePath);
@@ -69,19 +83,21 @@ const FileInput: React.FC<FileInputProps> = ({
       setApiFiles([]);
       onOldFilesChange?.([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imagePath]);
 
   useEffect(() => {
     onOldFilesChange?.(apiFiles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiFiles]);
 
+  // --- Image Resize Logic ---
   const resizeImage = (file: File, targetWidth: number): Promise<File> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         const img = new Image();
         img.onload = () => {
-          // ✅ คำนวณสัดส่วนความสูงตามอัตราส่วนเดิม แต่ความกว้าง = targetWidth เสมอ
           const scale = targetWidth / img.width;
           const width = targetWidth;
           const height = img.height * scale;
@@ -107,7 +123,7 @@ const FileInput: React.FC<FileInputProps> = ({
               }
             },
             file.type,
-            0.9 // ค่าคุณภาพ (1.0 = สูงสุด)
+            0.9
           );
         };
         if (event.target?.result) img.src = event.target.result as string;
@@ -116,6 +132,7 @@ const FileInput: React.FC<FileInputProps> = ({
     });
   };
 
+  // --- Handlers ---
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const selectedFiles = Array.from(e.target.files);
@@ -133,6 +150,9 @@ const FileInput: React.FC<FileInputProps> = ({
         : [resizedFiles[0]];
       setFiles(newFiles);
       onChange(newFiles);
+
+      // Reset value input เพื่อให้เลือกไฟล์เดิมซ้ำได้ถ้าลบไปแล้ว
+      e.target.value = "";
     }
   };
 
@@ -145,91 +165,125 @@ const FileInput: React.FC<FileInputProps> = ({
   const handleRemoveApiFile = (index: number) => {
     const updated = apiFiles.filter((_, i) => i !== index);
     setApiFiles(updated);
-    onChange([...files, ...updated]);
+    // หมายเหตุ: การลบ ApiFile อาจต้องจัดการ Logic เพิ่มเติมตาม Requirement ว่าต้องส่ง ID ที่ลบกลับไปหลังบ้านหรือไม่
   };
 
-  let inputClasses = `focus:border-ring-brand-300 h-11 w-full overflow-hidden rounded-lg border bg-transparent text-sm text-gray-500 shadow-theme-xs transition-colors
-    file:mr-5 file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:py-3 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 
-    placeholder:text-gray-400 hover:file:bg-gray-100 focus:outline-hidden focus:file:ring-brand-300 
-    dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:text-white/90 dark:file:border-gray-800 dark:file:bg-white/[0.03] dark:file:text-gray-400
-    ${error ? "border-red-500 focus:border-red-500 focus:ring-red-200" : ""}
-    ${className}`;
+  // --- Styling ---
+  let inputContainerClass = `
+    relative block w-full rounded-lg border bg-white text-sm transition-colors
+    file:mr-4 file:py-2.5 file:px-4
+    file:rounded-l-lg file:border-0
+    file:text-sm file:font-semibold
+    file:bg-blue-50 file:text-[#003B71]
+    hover:file:bg-blue-100
+    focus:outline-none focus:ring-2 focus:ring-offset-0
+    disabled:opacity-60 disabled:cursor-not-allowed
+  `;
 
-  if (disabled) {
-    inputClasses += ` bg-gray-100 border-gray-300 text-gray-500 opacity-50 cursor-not-allowed file:bg-gray-200 file:text-gray-500 file:border-gray-300 file:cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:file:bg-gray-700 dark:file:text-gray-400 dark:file:border-gray-600`;
+  if (error) {
+    inputContainerClass += ` border-red-300 text-red-900 focus:border-red-500 focus:ring-red-200`;
+  } else {
+    inputContainerClass += ` border-gray-300 text-gray-500 focus:border-[#003B71] focus:ring-[#003B71]/20`;
   }
 
+  inputContainerClass += ` ${className}`;
+
   return (
-    <div className="space-y-2">
+    <div className="w-full space-y-2">
+      {/* Label */}
+      {label && (
+        <label
+          className={`block text-sm font-semibold tracking-wide ${
+            error ? "text-red-600" : "text-gray-700"
+          }`}
+        >
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
+
+      {/* File Input */}
       <input
         type="file"
         multiple={multiple}
         disabled={disabled}
         ref={ref}
-        className={inputClasses}
+        className={inputContainerClass}
         onChange={handleChange}
         accept={accept}
       />
 
-      {/* 🔹 รายชื่อไฟล์จาก API */}
-      {apiFiles.length > 0 && (
-        <ul className="list-disc pl-5 text-sm space-y-1">
+      {/* File List Display */}
+      {(apiFiles.length > 0 || files.length > 0) && (
+        <div className="grid gap-2 mt-2">
+          {/* 1. Old Files (API) */}
           {apiFiles.map((file, idx) => (
-            <li key={idx} className="flex items-center justify-between">
+            <div
+              key={`api-${idx}`}
+              className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded-md text-sm"
+            >
               <a
                 href={baseUrl + file.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-600 hover:underline">
-                {file.name}
+                className="flex items-center gap-2 text-green-700 hover:underline truncate"
+              >
+                <ImageIcon size={16} />
+                <span className="truncate">{file.name}</span>
+                <span className="text-xs bg-green-200 px-1.5 py-0.5 rounded text-green-800">
+                  เดิม
+                </span>
               </a>
               {(!disabled || multiple) && (
                 <button
                   type="button"
                   onClick={() => handleRemoveApiFile(idx)}
-                  className="text-red-500 hover:text-red-700 ml-2 text-xs"
+                  className="text-gray-400 hover:text-red-500 transition-colors p-1"
                 >
-                  
-                  ลบ
+                  <Trash2 size={16} />
                 </button>
               )}
-            </li>
+            </div>
           ))}
-        </ul>
-      )}
 
-      {/* 🔹 รายชื่อไฟล์ที่ผู้ใช้เลือก */}
-      {files.length > 0 && (
-        <ul className="list-disc pl-5 text-sm space-y-1">
+          {/* 2. New Files (Upload) */}
           {files.map((file, idx) => (
-            <li key={idx} className="flex items-center justify-between">
-              <a
-                href={URL.createObjectURL(file)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 hover:underline">
-                {file.name}{" "}
-                <span className="text-gray-500 text-xs">
+            <div
+              key={`new-${idx}`}
+              className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-md text-sm"
+            >
+              <div className="flex items-center gap-2 text-gray-700 truncate">
+                {file.type.startsWith("image/") ? (
+                  <ImageIcon size={16} className="text-[#003B71]" />
+                ) : (
+                  <FileText size={16} />
+                )}
+                <span className="truncate">{file.name}</span>
+                <span className="text-xs text-gray-400">
                   ({(file.size / 1024).toFixed(1)} KB)
                 </span>
-              </a>
+              </div>
               <button
                 type="button"
                 onClick={() => handleRemoveFile(idx)}
-                className="text-red-500 hover:text-red-700 ml-2 text-xs">
-                ลบ
+                className="text-gray-400 hover:text-red-500 transition-colors p-1"
+              >
+                <X size={16} />
               </button>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
 
-      {/* 🔹 Error / Hint */}
-      {error && errorMessage && (
-        <p className="text-red-500 text-xs">{errorMessage}</p>
-      )}
-      {!error && hint && (
-        <p className="text-gray-500 text-xs dark:text-gray-400">{hint}</p>
+      {/* Error / Hint Message */}
+      {(errorMessage || (error && !errorMessage) || hint) && (
+        <p
+          className={`text-xs mt-1 ${
+            error ? "text-red-500 font-medium" : "text-gray-500"
+          }`}
+        >
+          {errorMessage || hint}
+        </p>
       )}
     </div>
   );
