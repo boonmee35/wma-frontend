@@ -182,7 +182,6 @@ export default function DataTable<T>({
 
     // เรียก callback ส่งค่ากลับไป
     onSelectionChange(selectedItems);
-
   }, [selectedIds]);
 
   const isAllSelected =
@@ -194,8 +193,8 @@ export default function DataTable<T>({
     <div className="w-full bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
       {/* --- Toolbar: Search --- */}
       {enableSearch && (
-        <div className="p-4 border-b border-gray-200 bg-white">
-          <div className="relative max-w-sm">
+        <div className="flex justify-end p-4 border-b border-gray-200 bg-white">
+          <div className="relative w-full max-w-md">
             <input
               type="text"
               placeholder={searchPlaceholder}
