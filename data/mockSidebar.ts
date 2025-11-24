@@ -508,5 +508,84 @@ export const mockMenus: MockMenu[] = [
         seq: "913",
         groupCode: "G11",
         groupName: "บันทึกคู่มือการใช้งานระบบ"
+    },
+
+    // --- กลุ่ม G13: ระบบบริหารสินทรัพย์ถาวร ---
+    {
+        id: 44,
+        code: "G13",
+        type: "GROUP",
+        label: "ระบบบริหารสินทรัพย์ถาวร",
+        href: null,
+        icon: "FaBuilding",
+        seq: "99",
+        groupCode: null,
+        groupName: null
+    },
+    {
+        id: 45,
+        code: "ASALL",
+        type: "MENU",
+        label: "หน้าหลัก",
+        href: "/asset/index",
+        icon: null,
+        seq: "991",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
+    {
+        id: 46,
+        code: "ASSET",
+        type: "MENU",
+        label: "ข้อมูลสินทรัพย์",
+        href: "/asset/asset",
+        icon: null,
+        seq: "992",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
+    {
+        id: 47,
+        code: "ASTRANS",
+        type: "MENU",
+        label: "โอนย้ายสินทรัพย์",
+        href: "/asset/transfer",
+        icon: null,
+        seq: "993",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
+    {
+        id: 48,
+        code: "ASBORROW",
+        type: "MENU",
+        label: "ยืม-คืนสินทรัพย์",
+        href: "/asset/borrow",
+        icon: null,
+        seq: "994",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
+    {
+        id: 49,
+        code: "ASREPAIR",
+        type: "MENU",
+        label: "ซ่อมบำรุงสินทรัพย์",
+        href: "/asset/repair",
+        icon: null,
+        seq: "995",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
+    {
+        id: 50,
+        code: "ASDISP",
+        type: "MENU",
+        label: "จำหน่ายสินทรัพย์",
+        href: "/asset/dispose",
+        icon: null,
+        seq: "996",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
     }
 ];
