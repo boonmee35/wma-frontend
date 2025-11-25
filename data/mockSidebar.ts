@@ -587,5 +587,16 @@ export const mockMenus: MockMenu[] = [
         seq: "996",
         groupCode: "G13",
         groupName: "ระบบบริหารสินทรัพย์ถาวร"
-    }
+    },
+    {
+        id: 51,
+        code: "ASREPORT",
+        type: "MENU",
+        label: "รายงานสินทรัพย์",
+        href: "/asset/reports",
+        icon: null,
+        seq: "997",
+        groupCode: "G13",
+        groupName: "ระบบบริหารสินทรัพย์ถาวร"
+    },
 ];

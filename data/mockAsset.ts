@@ -124,20 +124,40 @@ export const mockAssets: Asset[] = [
     id: "AST-2568-001",
     fiscalYear: 2568,
     name: "คอมพิวเตอร์ตั้งโต๊ะ Dell OptiPlex 7090",
+
+    // Classification
     mainCategory: "durable",
     subCategory: "computer",
     category: "คอมพิวเตอร์",
+
+    // Details
     brand: "Dell",
     model: "OptiPlex 7090",
     serial: "SN-DELL-001",
+
+    // Location
+    department: "ไอที",
+    location: "สำนักงาน ชั้น 3",
+    personInCharge: "สมชาย ใจดี",
+
+    // Finance
     value: 25000,
+    salvageValue: 2000,        // เพิ่ม
+    usefulLife: 5,             // อายุการใช้งาน 5 ปี
+
+    // Acquisition
+    purchaseDate: "2024-12-20", // เพิ่ม
     receiveDate: "2025-01-01",
+    budgetSource: "งบประมาณแผ่นดิน", // เพิ่ม
+    vendorName: "บริษัท เดลล์ (ประเทศไทย)", // เพิ่ม
+
+    // Warranty
     warrantyStart: "2025-01-01",
     warrantyEnd: "2028-01-01",
+
+    // Status
     status: "ปกติ",
-    location: "สำนักงาน ชั้น 3",
-    department: "ไอที",
-  },
+},
   {
     id: "AST-2568-002",
     fiscalYear: 2568,
