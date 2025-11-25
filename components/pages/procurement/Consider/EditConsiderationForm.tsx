@@ -1,0 +1,387 @@
+"use client";
+import React, { useEffect } from "react";
+import { useForm, useFieldArray } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import PageContentLayout from "@/components/layout/PageContentLayout";
+import ActionBtn from "@/components/buttons/ActionBtn";
+import Select from "@/components/form/Select";
+import Input from "@/components/form/input/InputField";
+import TextArea from "@/components/form/input/TextArea";
+import DropzoneInput from "@/components/form/input/DropZone";
+import {
+  Save,
+  RotateCcw,
+  Award,
+  FileText,
+  Users,
+  Plus,
+  Trash2,
+  DollarSign,
+  Printer,
+  ArrowLeft,
+} from "lucide-react";
+import {
+  getConsiderationById,
+  Consideration,
+} from "@/data/mockConsiderations";
+
+// --- Mock Data: ประกาศเชิญชวนที่ปิดรับซองแล้ว (ควรมาจากแหล่งเดียวกันกับหน้า Create) ---
+const mockAnnouncements = [
+  {
+    id: "ANN-68-015",
+    subject: "ประกวดราคาซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
+    method: "e-bidding",
+    budget: 2800000,
+    medianPrice: 2800000,
+    department: "ฝ่ายเทคโนโลยีสารสนเทศ",
+    openingDate: "2024-11-25",
+  },
+  {
+    id: "ANN-68-016",
+    subject: "จ้างเหมาบริการทำความสะอาด ประจำปี 2568",
+    method: "e-bidding",
+    budget: 1200000,
+    medianPrice: 1180000,
+    department: "ฝ่ายบริหารทั่วไป",
+    openingDate: "2024-11-26",
+  },
+];
+
+interface Props {
+  id: string;
+}
+
+export default function EditConsiderationForm({ id }: Props) {
+  const router = useRouter();
+  const { control, handleSubmit, setValue, watch, reset } =
+    useForm<Consideration>();
+
+  const {
+    fields: bidderFields,
+    append: appendBidder,
+    remove: removeBidder,
+  } = useFieldArray({ control, name: "bidders" });
+
+  const {
+    fields: committeeFields,
+    append: appendCommittee,
+    remove: removeCommittee,
+  } = useFieldArray({ control, name: "committeeMembers" });
+
+  const watchBidders = watch("bidders");
+  const watchWinnerName = watch("winnerName");
+
+  // --- Fetch and populate data for editing ---
+  useEffect(() => {
+    const data = getConsiderationById(id);
+    if (data) {
+      reset(data); // Populate form with existing data
+    } else {
+      alert("ไม่พบข้อมูลผลการพิจารณา");
+      router.back();
+    }
+  }, [id, reset, router]);
+
+  // Auto-fill winning price when a winner is selected
+  useEffect(() => {
+    if (watchWinnerName && watchBidders) {
+      const winner = watchBidders.find((b) => b.name === watchWinnerName);
+      if (winner) {
+        setValue("winningPrice", winner.offeredPrice);
+      }
+    }
+  }, [watchWinnerName, watchBidders, setValue]);
+
+  const onSubmit = (data: Consideration) => {
+    // console.log("Updated Consideration Data:", { id, ...data });
+    alert("บันทึกการแก้ไขผลการพิจารณาเรียบร้อยแล้ว");
+    router.push("/procurement/consider"); // Assuming this is the list page
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <PageContentLayout
+        title="แก้ไขผลการพิจารณา"
+        actions={
+          <div className="flex items-center gap-2">
+            <ActionBtn
+              type="button"
+              variant="secondary"
+              icon={<ArrowLeft size={16} />}
+              onClick={() => router.back()}
+            >
+              ย้อนกลับ
+            </ActionBtn>
+            <ActionBtn
+              type="submit"
+              variant="primary"
+              icon={<Save size={16} />}
+            >
+              บันทึกการแก้ไข
+            </ActionBtn>
+          </div>
+        }
+      >
+        <div className="max-w-6xl mx-auto p-6 space-y-6">
+          {/* 1. อ้างอิงโครงการ */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h4 className="text-lg font-bold text-[#003B71] border-b pb-3 mb-4 flex items-center gap-2">
+              1. ข้อมูลโครงการ (Project Info)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <Select
+                  name="announcementId"
+                  control={control}
+                  label="อ้างอิงประกาศเชิญชวน (Ref. Announcement)"
+                  required
+                  disabled // Cannot change the linked announcement
+                  options={mockAnnouncements.map((a) => ({
+                    label: `[${a.id}] ${a.subject}`,
+                    value: a.id,
+                  }))}
+                />
+              </div>
+              <div className="col-span-2">
+                <Input
+                  name="projectName"
+                  control={control}
+                  label="ชื่อโครงการ"
+                  disabled
+                />
+              </div>
+              <Input name="method" control={control} label="วิธีจัดหา" disabled />
+              <div className="grid grid-cols-2 gap-4">
+                <Input
+                  name="budget"
+                  control={control}
+                  label="งบประมาณ (บาท)"
+                  type="number"
+                  disabled
+                />
+                <Input
+                  name="medianPrice"
+                  control={control}
+                  label="ราคากลาง (บาท)"
+                  type="number"
+                  disabled
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 2. รายชื่อผู้เสนอราคา */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex justify-between items-center border-b pb-3 mb-4">
+              <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2">
+                <Users size={20} /> 2. รายชื่อผู้ยื่นข้อเสนอ (List of Bidders)
+              </h4>
+              <ActionBtn
+                type="button"
+                size="sm"
+                icon={<Plus size={16} />}
+                onClick={() =>
+                  appendBidder({
+                    name: "",
+                    offeredPrice: 0,
+                    technicalResult: "pass",
+                    status: "pending",
+                  })
+                }
+              >
+                เพิ่มรายชื่อ
+              </ActionBtn>
+            </div>
+
+            <div className="overflow-x-auto border rounded-lg shadow-sm">
+              <table className="w-full text-sm text-left text-gray-600">
+                <thead className="bg-gray-50 text-gray-700 uppercase text-xs font-semibold">
+                  <tr>
+                    <th className="px-4 py-3 w-10 text-center">#</th>
+                    <th className="px-4 py-3 min-w-[250px]">
+                      ชื่อผู้ยื่นข้อเสนอ (Bidder Name)
+                    </th>
+                    <th className="px-4 py-3 text-right w-[180px]">
+                      ราคาที่เสนอ (บาท)
+                    </th>
+                    <th className="px-4 py-3 text-center w-[150px]">
+                      ผลทางเทคนิค
+                    </th>
+                    <th className="px-4 py-3 w-10 text-center">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {bidderFields.map((item, index) => (
+                    <tr key={item.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 text-center">{index + 1}</td>
+                      <td className="px-4 py-3">
+                        <Input
+                          name={`bidders.${index}.name`}
+                          control={control}
+                          placeholder="ระบุชื่อบริษัท/หจก."
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Input
+                          name={`bidders.${index}.offeredPrice`}
+                          control={control}
+                          type="number"
+                          decimalPlaces={2}
+                          placeholder="0.00"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Select
+                          name={`bidders.${index}.technicalResult`}
+                          control={control}
+                          options={[
+                            { label: "ผ่าน (Pass)", value: "pass" },
+                            { label: "ไม่ผ่าน (Fail)", value: "fail" },
+                          ]}
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <ActionBtn
+                          variant="danger"
+                          size="sm"
+                          icon={<Trash2 size={16} />}
+                          onClick={() => removeBidder(index)}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                  {bidderFields.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-4 py-8 text-center text-gray-400 italic"
+                      >
+                        ยังไม่มีรายชื่อผู้เสนอราคา กรุณากด "เพิ่มรายชื่อ"
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 3. สรุปผลการคัดเลือก (Winner) */}
+          <div className="bg-white p-6 rounded-xl border border-green-200 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <Award size={100} className="text-green-500" />
+            </div>
+            <h4 className="text-lg font-bold text-[#003B71] border-b pb-3 mb-4 flex items-center gap-2">
+              <Award size={20} className="text-green-600" /> 3.
+              ผลการพิจารณาคัดเลือก (Selection Result)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="col-span-2">
+                <Select
+                  name="winnerName"
+                  control={control}
+                  label="ผู้ชนะการเสนอราคา (Selected Winner)"
+                  required
+                  placeholder="-- เลือกผู้ชนะจากรายชื่อ --"
+                  options={(watchBidders || [])
+                    .filter((b: any) => b.name && b.technicalResult === "pass")
+                    .map((b: any) => ({
+                      label: `${b.name} (เสนอราคา: ${Number(
+                        b.offeredPrice
+                      ).toLocaleString()})`,
+                      value: b.name,
+                    }))}
+                />
+              </div>
+              <Input
+                name="winningPrice"
+                control={control}
+                label="ราคาที่ตกลงจ้าง (Final Price)"
+                type="number"
+                required
+                decimalPlaces={2}
+              />
+              <div className="col-span-2">
+                <TextArea
+                  name="reason"
+                  control={control}
+                  label="เหตุผลที่คัดเลือก (Reason for Selection)"
+                  required
+                  rows={3}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 4. คณะกรรมการพิจารณาผล */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex justify-between items-center border-b pb-3 mb-4">
+              <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2">
+                <Users size={20} /> 4. คณะกรรมการพิจารณาผล (Committee)
+              </h4>
+              <ActionBtn
+                type="button"
+                size="sm"
+                variant="secondary"
+                icon={<Plus size={16} />}
+                onClick={() =>
+                  appendCommittee({ name: "", position: "กรรมการ" })
+                }
+              >
+                เพิ่มรายชื่อ
+              </ActionBtn>
+            </div>
+            <div className="space-y-3">
+              {committeeFields.map((item, index) => (
+                <div
+                  key={item.id}
+                  className="flex gap-4 items-end bg-gray-50 p-3 rounded-lg border border-gray-100"
+                >
+                  <div className="w-8 pt-2 text-center text-gray-500 font-bold">
+                    {index + 1}
+                  </div>
+                  <div className="flex-1">
+                    <Input
+                      name={`committeeMembers.${index}.name`}
+                      control={control}
+                      label="ชื่อ-สกุล"
+                      placeholder="ชื่อกรรมการ"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Input
+                      name={`committeeMembers.${index}.position`}
+                      control={control}
+                      label="ตำแหน่ง"
+                      placeholder="เช่น ประธานกรรมการ"
+                    />
+                  </div>
+                  <div className="pb-1">
+                    <ActionBtn
+                      variant="danger"
+                      size="sm"
+                      icon={<Trash2 size={18} />}
+                      onClick={() => removeCommittee(index)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 5. เอกสารแนบ */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h4 className="text-lg font-bold text-[#003B71] border-b pb-3 mb-4 flex items-center gap-2">
+              <FileText size={20} /> 5. เอกสารประกอบการพิจารณา (Attachments)
+            </h4>
+            <DropzoneInput
+              name="attachments"
+              control={control}
+              label="แนบไฟล์บันทึกรายงานผลและใบเสนอราคา (PDF)"
+              hint="เช่น บันทึกรายงานผลการพิจารณา, ใบเสนอราคาของผู้ชนะ, ตารางเปรียบเทียบราคา"
+            />
+          </div>
+        </div>
+      </PageContentLayout>
+    </form>
+  );
+}
