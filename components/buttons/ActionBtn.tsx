@@ -1,12 +1,17 @@
 import React, { ButtonHTMLAttributes, ReactNode } from "react";
+// ----------------------------------------------------------------------
+// สำหรับ Next.js ให้ Uncomment บรรทัดนี้:
+import Link from "next/link";
+// ----------------------------------------------------------------------
 
-// 1. กำหนด Types ของ Props
 interface ActionBtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  children: ReactNode;
+  children?: ReactNode; // ปรับเป็น optional (?)
   variant?: "primary" | "secondary" | "outline" | "danger" | "ghost";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
-  icon?: ReactNode; // สำหรับใส่ Icon (เช่นจาก Lucide-react)
+  icon?: ReactNode;
+  href?: string;
+  target?: string;
 }
 
 export default function ActionBtn({
@@ -17,15 +22,18 @@ export default function ActionBtn({
   icon,
   className = "",
   disabled,
+  href,
+  target,
+  type = "button",
   ...props
 }: ActionBtnProps) {
-  // 2. Config สีและสไตล์ต่างๆ
+  // 1. Base Styles & Config
   const baseStyles =
-    "inline-flex cursor-pointer items-center justify-center rounded-lg font-medium transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex cursor-pointer items-center justify-center rounded-lg font-medium transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 text-decoration-none";
 
   const variants = {
     primary:
-      "bg-[#003B71] text-white hover:bg-[#002a52] focus:ring-[#003B71] shadow-sm hover:shadow-md", // สีหลัก WMA
+      "bg-[#003B71] text-white hover:bg-[#002a52] focus:ring-[#003B71] shadow-sm hover:shadow-md",
     secondary:
       "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-gray-200 shadow-sm",
     outline:
@@ -42,48 +50,82 @@ export default function ActionBtn({
     lg: "px-6 py-3 text-base space-x-2.5",
   };
 
+  const combinedClassName = `
+    ${baseStyles} 
+    ${variants[variant]} 
+    ${sizes[size]} 
+    ${className}
+  `;
+
+  // 2. Content ภายในปุ่ม
+  const renderContent = () => {
+    // เช็คว่ามี Children จริงไหม เพื่อจัดการ Space
+    const hasChildren = React.Children.count(children) > 0;
+
+    return (
+      <>
+        {isLoading && (
+          <svg
+            // ถ้าไม่มี Text ไม่ต้องใส่ mr-2 (margin-right) เพื่อให้ Icon อยู่ตรงกลาง
+            className={`animate-spin -ml-1 h-4 w-4 text-current ${
+              hasChildren ? "mr-2" : ""
+            }`}
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        )}
+
+        {!isLoading && icon && (
+          <span
+            className={`shrink-0 flex items-center ${
+              hasChildren ? "mr-2" : ""
+            }`}
+          >
+            {icon}
+          </span>
+        )}
+
+        {/* Render text เฉพาะตอนที่มีค่า */}
+        {hasChildren && <span>{children}</span>}
+      </>
+    );
+  };
+
+  // 3. Logic การ Render
+
+  // กรณี 3.1: เป็น Link (มี href และไม่ disabled)
+  if (href && !disabled) {
+    return (
+      <Link href={href} className={combinedClassName} target={target}>
+        {renderContent()}
+      </Link>
+    );
+  }
+
+  // กรณี 3.2: เป็น Button ปกติ
   return (
     <button
-      className={`
-        ${baseStyles} 
-        ${variants[variant]} 
-        ${sizes[size]} 
-        ${className}
-      `}
+      type={type}
+      className={combinedClassName}
       disabled={disabled || isLoading}
       {...props}
     >
-      {/* 3. Loading Spinner */}
-      {isLoading && (
-        <svg
-          className="animate-spin -ml-1 h-4 w-4 text-current"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-      )}
-
-      {/* 4. Icon (จะแสดงถ้าไม่ Load) */}
-      {!isLoading && icon && (
-        <span className="shrink-0 flex items-center">{icon}</span>
-      )}
-
-      {/* 5. Button Text */}
-      <span>{children}</span>
+      {renderContent()}
     </button>
   );
 }
