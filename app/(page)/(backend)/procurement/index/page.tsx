@@ -1,10 +1,10 @@
-import Home from "@/components/pages/Home";
+import ProcurementDashboard from "@/components/pages/procurement/index/ProcurementDashboard";
 import React from "react";
 
 export default function page() {
   return (
     <>
-      <Home />
+      <ProcurementDashboard />
     </>
   );
 }

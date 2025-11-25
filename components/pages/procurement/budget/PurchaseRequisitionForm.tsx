@@ -50,7 +50,7 @@ export default function PurchaseRequisitionForm() {
         title="บันทึกคำขอจัดซื้อ/จัดจ้าง (Purchase Requisition)"
         actions={
           <>
-            <ActionButton variant="ghost" icon={<Printer size={18} />}>
+            <ActionButton href={`/procurement/budget/bill`} variant="ghost" icon={<Printer size={18} />}>
               ตัวอย่างก่อนพิมพ์
             </ActionButton>
             <ActionButton variant="secondary" icon={<FileText size={18} />}>
