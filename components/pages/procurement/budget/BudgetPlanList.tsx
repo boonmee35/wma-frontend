@@ -5,7 +5,7 @@ import ActionButton from "@/components/buttons/ActionBtn";
 import DataTable, { Column } from "@/components/tables/DataTable";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { mockBudget } from "@/data/mockBudget";
-
+// 
 export default function BudgetListPage() {
   const columns: Column<any>[] = [
     {
