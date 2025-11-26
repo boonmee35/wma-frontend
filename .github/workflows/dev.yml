@@ -1,0 +1,71 @@
+name: Build & Deploy Docker
+
+on:
+  push:
+    branches: [ "develop" ]
+  pull_request:
+    branches: [ "develop" ]
+
+jobs:
+  # Job 1: สร้าง Image และส่งขึ้น Docker Hub
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ล็อกอินเข้า Docker Hub (บนเครื่อง GitHub Actions)
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # ตั้งค่า Docker Buildx (เพื่อให้ Build ได้เร็วและรองรับ Cache)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # สั่ง Build และ Push ขึ้น Docker Hub ทันที
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          # เปลี่ยน 'ชื่อuser/ชื่อimage' ให้ตรงกับของคุณ
+          tags: ${{ secrets.DOCKER_USERNAME }}/wma-frontend:latest
+          # [เพิ่มใหม่] ใส่ Label เพื่อระบุตัวตน image ของเรา (เอาไว้กรองตอนลบ)
+          labels: app=wma-frontend
+          # ใช้ Cache เพื่อให้รอบหน้า Build เร็วขึ้น
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Job 2: สั่ง Server ให้ดึงของใหม่ไปรัน (จะทำก็ต่อเมื่อ Job 1 ผ่านแล้ว)
+  deploy:
+    needs: build-and-push
+    if: github.event_name == 'push' # ทำเฉพาะตอน Push (ไม่ทำตอน Pull Request)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }} # เพิ่มบรรทัดนี้ครับ (อย่าลืมไปเพิ่มใน GitHub Secrets นะครับ)
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # สคริปต์ที่จะไปรันบน Server ของคุณ
+          script: |
+            # 1. เข้าไปที่โฟลเดอร์โปรเจกต์ (ต้องมีไฟล์ docker-compose.yml รออยู่แล้วนะ)
+            cd /home/fluke/develop/wma
+
+            # 2. Login ชั่วคราว (รับค่าจาก Secret มาแปะตรงนี้)
+            echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+            # 3. ดึง Image ใหม่ และรัน
+            docker-compose pull
+            docker-compose up -d
+
+            # 4. [แก้ไข] ลบขยะเฉพาะ Image เก่าที่มี Label ของเราเท่านั้น (ปลอดภัยกับโปรเจกต์อื่น)
+            docker image prune -f --filter "label=app=wma-frontend"
+
+            # 5. Logout ทันทีเพื่อความปลอดภัย (กุญแจจะหายไปจากเครื่อง Server)
+            docker logout

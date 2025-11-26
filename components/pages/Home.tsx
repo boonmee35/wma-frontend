@@ -2,6 +2,7 @@
 import React from "react";
 
 export default function Home() {
+  console.log("test env", process.env.NEXT_PUBLIC_API_URL)
   return (
     <div className="relative h-screen w-full bg-gray-50 overflow-hidden">
       <div className="absolute inset-0 z-0 flex items-center justify-center">
