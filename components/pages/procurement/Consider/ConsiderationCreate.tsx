@@ -29,6 +29,11 @@ const mockAnnouncements = [
     medianPrice: 2800000,
     department: "ฝ่ายเทคโนโลยีสารสนเทศ",
     openingDate: "2024-11-25",
+    committeeMembers: [
+      { name: "นายวิชัย ชัยชนะ", position: "ประธานกรรมการตรวจรับพัสดุ" },
+      { name: "นางสาวสมศรี มีสุข", position: "นักวิชาการพัสดุ" },
+      { name: "นายสมศักดิ์ สามารถ", position: "เจ้าหน้าที่บริหารงานทั่วไป" },
+    ],
   },
   {
     id: "ANN-68-016",
@@ -38,6 +43,10 @@ const mockAnnouncements = [
     medianPrice: 1180000,
     department: "ฝ่ายบริหารทั่วไป",
     openingDate: "2024-11-26",
+    committeeMembers: [
+      { name: "นายเก่งกาจ กล้าหาญ", position: "ประธานกรรมการ" },
+      { name: "นางสาวงามตา ตาสวย", position: "กรรมการ" },
+    ],
   },
 ];
 
@@ -69,10 +78,7 @@ export default function ConsiderationCreate() {
         "เป็นผู้มีคุณสมบัติถูกต้องครบถ้วน และเสนอราคาต่ำสุด ภายในวงเงินงบประมาณ",
 
       // Committee
-      committeeMembers: [
-        { name: "นายสมชาย ใจดี", position: "ประธานกรรมการ" },
-        { name: "นางสาววิไลลักษณ์ รักงาน", position: "กรรมการ" },
-      ],
+      committeeMembers: [{}],
     },
   });
 
@@ -113,12 +119,14 @@ export default function ConsiderationCreate() {
       );
       setValue("budget", ann.budget);
       setValue("medianPrice", ann.medianPrice);
+      setValue("committeeMembers", ann.committeeMembers); // Auto-fill committee
     } else {
       // Clear fields if no announcement is selected
       setValue("projectName", "");
       setValue("method", "");
       setValue("budget", 0);
       setValue("medianPrice", 0);
+      setValue("committeeMembers", [{}]); // Reset committee
     }
   }, [watchAnnouncementId, setValue]);
 
@@ -145,13 +153,13 @@ export default function ConsiderationCreate() {
         title="บันทึกผลพิจารณา"
         actions={
           <div className="flex items-center gap-2">
-            <ActionBtn
+            {/* <ActionBtn
               type="button"
               variant="ghost"
               icon={<Printer size={16} />}
             >
               พิมพ์รายงาน
-            </ActionBtn>
+            </ActionBtn> */}
             <ActionBtn
               type="button"
               variant="secondary"
@@ -372,17 +380,6 @@ export default function ConsiderationCreate() {
               <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2">
                 <Users size={20} /> 4. คณะกรรมการพิจารณาผล (Committee)
               </h4>
-              <ActionBtn
-                type="button"
-                size="sm"
-                variant="secondary"
-                icon={<Plus size={16} />}
-                onClick={() =>
-                  appendCommittee({ name: "", position: "กรรมการ" })
-                }
-              >
-                เพิ่มรายชื่อ
-              </ActionBtn>
             </div>
             <div className="space-y-3">
               {committeeFields.map((item, index) => (
@@ -398,6 +395,7 @@ export default function ConsiderationCreate() {
                       name={`committeeMembers.${index}.name`}
                       control={control}
                       label="ชื่อ-สกุล"
+                      disabled
                       placeholder="ชื่อกรรมการ"
                     />
                   </div>
@@ -406,15 +404,8 @@ export default function ConsiderationCreate() {
                       name={`committeeMembers.${index}.position`}
                       control={control}
                       label="ตำแหน่ง"
+                      disabled
                       placeholder="เช่น ประธานกรรมการ"
-                    />
-                  </div>
-                  <div className="pb-1">
-                    <ActionBtn
-                      variant="danger"
-                      size="sm"
-                      icon={<Trash2 size={18} />}
-                      onClick={() => removeCommittee(index)}
                     />
                   </div>
                 </div>

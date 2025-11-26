@@ -49,8 +49,9 @@ export const mockConsiderations: Consideration[] = [
     winningPrice: 2750000,
     reason: "เป็นผู้มีคุณสมบัติถูกต้องครบถ้วน และเสนอราคาต่ำสุด ภายในวงเงินงบประมาณ",
     committeeMembers: [
-      { name: "นายสมชาย ใจดี", position: "ประธานกรรมการ" },
-      { name: "นางสาววิไลลักษณ์ รักงาน", position: "กรรมการ" },
+      { name: "นายวิชัย ชัยชนะ", position: "ประธานกรรมการตรวจรับพัสดุ" },
+      { name: "นางสาวสมศรี มีสุข", position: "นักวิชาการพัสดุ" },
+      { name: "นายสมศักดิ์ สามารถ", position: "เจ้าหน้าที่บริหารงานทั่วไป" },
     ],
     status: "approved",
   },
@@ -71,8 +72,8 @@ export const mockConsiderations: Consideration[] = [
     winningPrice: 1150000,
     reason: "เป็นผู้มีคุณสมบัติถูกต้องครบถ้วน และเสนอราคาต่ำสุด",
     committeeMembers: [
-      { name: "นายสมศักดิ์ มีชัย", position: "ประธานกรรมการ" },
-      { name: "นางสาวสุดา พารวย", position: "กรรมการ" },
+      { name: "นายเก่งกาจ กล้าหาญ", position: "ประธานกรรมการ" },
+      { name: "นางสาวงามตา ตาสวย", position: "กรรมการ" },
     ],
     status: "pending",
   }
