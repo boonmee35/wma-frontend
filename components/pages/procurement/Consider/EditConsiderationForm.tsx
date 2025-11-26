@@ -75,12 +75,20 @@ export default function EditConsiderationForm({ id }: Props) {
   useEffect(() => {
     const data = getConsiderationById(id);
     if (data) {
-      reset(data); // Populate form with existing data
+      reset(data); // Populate form with existing consideration data
+
+      // Find and set the committee based on the project's announcementId
+      // const projectCommittee = mockProjectCommittees.find(
+      //   (p) => p.announcementId === data.announcementId
+      // );
+      // if (projectCommittee) {
+      //   setValue("committeeMembers", projectCommittee.committee);
+      // }
     } else {
       alert("ไม่พบข้อมูลผลการพิจารณา");
       router.back();
     }
-  }, [id, reset, router]);
+  }, [id, reset, router, setValue]);
 
   // Auto-fill winning price when a winner is selected
   useEffect(() => {
@@ -318,17 +326,6 @@ export default function EditConsiderationForm({ id }: Props) {
               <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2">
                 <Users size={20} /> 4. คณะกรรมการพิจารณาผล (Committee)
               </h4>
-              <ActionBtn
-                type="button"
-                size="sm"
-                variant="secondary"
-                icon={<Plus size={16} />}
-                onClick={() =>
-                  appendCommittee({ name: "", position: "กรรมการ" })
-                }
-              >
-                เพิ่มรายชื่อ
-              </ActionBtn>
             </div>
             <div className="space-y-3">
               {committeeFields.map((item, index) => (
@@ -344,6 +341,7 @@ export default function EditConsiderationForm({ id }: Props) {
                       name={`committeeMembers.${index}.name`}
                       control={control}
                       label="ชื่อ-สกุล"
+                      disabled
                       placeholder="ชื่อกรรมการ"
                     />
                   </div>
@@ -352,15 +350,8 @@ export default function EditConsiderationForm({ id }: Props) {
                       name={`committeeMembers.${index}.position`}
                       control={control}
                       label="ตำแหน่ง"
+                      disabled
                       placeholder="เช่น ประธานกรรมการ"
-                    />
-                  </div>
-                  <div className="pb-1">
-                    <ActionBtn
-                      variant="danger"
-                      size="sm"
-                      icon={<Trash2 size={18} />}
-                      onClick={() => removeCommittee(index)}
                     />
                   </div>
                 </div>

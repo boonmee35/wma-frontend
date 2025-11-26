@@ -4,6 +4,7 @@ import { Printer } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { getPoById, PurchaseOrder } from "@/data/mockPo";
 import { bahttext } from "bahttext";
+import Image from "next/image";
 
 const getThaiBahtText = (amount: number | string): string => {
   return bahttext(amount);
@@ -84,9 +85,13 @@ export default function PurchaseOrderPrintPage() {
         {/* 1. Header */}
         <div className="flex justify-between items-start border-b-2 border-gray-800 pb-4 mb-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center border border-gray-300">
-              <span className="text-xs font-bold text-gray-500">LOGO WMA</span>
-            </div>
+            <Image
+              src="/assets/images/wma-fulll.png"
+              alt="WMA Logo"
+              width={80}
+              height={80}
+              className="object-contain"
+            />
             <div>
               <h1 className="text-xl font-bold text-[#003B71]">
                 องค์การจัดการน้ำเสีย

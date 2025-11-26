@@ -3,8 +3,8 @@ name: Build & Deploy Docker
 on:
   push:
     branches: [ "develop" ]
-  pull_request:
-    branches: [ "develop" ]
+  # pull_request:
+  #   branches: [ "develop" ]
 
 jobs:
   # Job 1: สร้าง Image และส่งขึ้น Docker Hub
