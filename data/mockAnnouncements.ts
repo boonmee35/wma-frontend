@@ -1,6 +1,7 @@
 export type Announcement = {
   id: string; // ANN-68-001
   prId: string; // PR-68-001
+  torId: string;
 
   // General Info (Auto-fill from PR)
   projectName: string;
@@ -35,7 +36,8 @@ export const mockAnnouncements: Announcement[] = [
   {
     id: "ANN-68-001",
     prId: "PR-68-001",
-    projectName: "ขออนุมัติจัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
+    torId: "TOR-68-002",
+    projectName: "จัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
     method: "e-Bidding",
     budget: 2800000,
     medianPrice: 2800000,
@@ -57,7 +59,8 @@ export const mockAnnouncements: Announcement[] = [
   {
     id: "ANN-68-002",
     prId: "PR-68-002",
-    projectName: "ขออนุมัติจัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
+    torId: "TOR-68-003",
+    projectName: "จัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1/2568",
     method: "e-Bidding",
     budget: 1200000,
     medianPrice: 1180000,

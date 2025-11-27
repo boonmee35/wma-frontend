@@ -2,12 +2,16 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useForm, useFieldArray } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import {
   Save,
   FileText,
   Printer,
   Plus,
   Trash2,
+  RotateCcw,
+  AlertTriangle,
+  Wallet,
   Upload,
   FileOutput,
   User,
@@ -26,35 +30,8 @@ import RadioGroup from "@/components/form/input/Radio";
 import DropzoneInput from "@/components/form/input/DropZone";
 import Autocomplete from "@/components/form/input/Autocomplete";
 
-import { mockCommittees } from "@/data/mockCommittee";
 import { getPrById, PurchaseRequisition } from "@/data/mockPrs"; // Path is now correct
-import { useRouter } from "next/navigation";
-
-// --- Mock Data ---
-const mockApprovedTORs = [
-  {
-    id: "TOR-68-002",
-    projectCode: "PROJ-2568-001",
-    projectName: "จัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
-    budgetAmount: 2800000,
-    medianPrice: 2800000,
-    method: "bidding",
-    department: "ฝ่ายเทคโนโลยีสารสนเทศ",
-    rationale: "เนื่องจากเครื่องเดิมมีอายุการใช้งานเกิน 5 ปี...",
-    objective: "เพื่อทดแทนเครื่องเดิมที่เสื่อมสภาพและรองรับการขยายตัวของระบบ",
-  },
-  {
-    id: "TOR-68-003",
-    projectCode: "PROJ-2568-002",
-    projectName: "จัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
-    budgetAmount: 45000,
-    medianPrice: 44500,
-    method: "specific",
-    department: "ฝ่ายบริหารทั่วไป",
-    rationale: "เพื่อใช้ในการดำเนินงานประจำวันของหน่วยงานต่างๆ",
-    objective: "เพื่อให้มีวัสดุเพียงพอต่อการใช้งาน",
-  },
-];
+import { mockBudget } from "@/data/mockBudget";
 
 const mockMaterials = [
   {
@@ -109,23 +86,27 @@ interface Props {
 
 export default function EditPrForm({ id }: Props) {
   const router = useRouter();
-  const { control, watch, handleSubmit, setValue, reset } = useForm<PurchaseRequisition>({
-    defaultValues: {
-      torId: "",
-      subject: "",
-      department: "",
-      useDate: "",
-      budget: 0,
-      standardPrice: 0,
-      reason: "",
-      method: "specific",
-      methodReason: "",
-      criteria: "price",
-      items: [{ itemId: "", code: "", name: "", qty: 1, unit: "", price: 0 }] as PRItem[],
-      committeeType: "",
-      attachments: [],
-    },
-  });
+  const { control, watch, handleSubmit, setValue, reset } =
+    useForm<PurchaseRequisition>({
+      defaultValues: {
+        id: "",
+        subject: "",
+        department: "",
+        useDate: "",
+        budgetId: "", // Added for budget selection
+        budgetAmount: 0, // Renamed from 'budget'
+        standardPrice: 0, // This is correct
+        reason: "",
+        method: "specific",
+        methodReason: "",
+        criteria: "price",
+        items: [
+          { itemId: "", code: "", name: "", qty: 1, unit: "", price: 0 },
+        ] as PRItem[],
+        committeeType: "new",
+        attachments: [],
+      },
+    });
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -133,11 +114,9 @@ export default function EditPrForm({ id }: Props) {
   });
 
   const watchItems = watch("items");
-  const watchTorId = watch("torId");
-  const watchStandardPrice = watch("standardPrice");
-  const watchCommitteeType = watch("committeeType");
-
-  const [selectedCommittee, setSelectedCommittee] = useState<any>(null);
+  const watchBudgetId = watch("budgetId");
+  const watchBudgetAmount = watch("budgetAmount");
+  const watchStandardPrice = watch("standardPrice"); // This is correct
 
   // Fetch data on mount
   useEffect(() => {
@@ -150,15 +129,33 @@ export default function EditPrForm({ id }: Props) {
     }
   }, [id, reset, router]);
 
+  // Effect: เมื่อเลือกงบประมาณ -> ดึงข้อมูลและยอดคงเหลือมาแสดง
+  useEffect(() => {
+    if (watchBudgetId) {
+      const bg = mockBudget.find((b) => b.id === watchBudgetId);
+      if (bg) {
+        // Don't update subject automatically on edit form to preserve user changes
+        // setValue("subject", `ขออนุมัติจัดซื้อ/จ้าง (เบิกจาก: ${bg.name})`);
+        setValue("budgetAmount", bg.balance);
+        setValue("department", bg.department);
+      }
+    }
+  }, [watchBudgetId, setValue]);
+
   // Autocomplete logic for items table
   useEffect(() => {
     const subscription = watch((value, { name, type }) => {
-      if (type === 'change' && name && name.startsWith('items') && name.endsWith('.itemId')) {
-        const parts = name.split('.');
+      if (
+        type === "change" &&
+        name &&
+        name.startsWith("items") &&
+        name.endsWith(".itemId")
+      ) {
+        const parts = name.split(".");
         const index = parseInt(parts[1], 10);
         const selectedItemId = (value.items as PRItem[])?.[index]?.itemId;
-        
-        const material = mockMaterials.find(m => m.id === selectedItemId);
+
+        const material = mockMaterials.find((m) => m.id === selectedItemId);
         if (material) {
           setValue(`items.${index}.code`, material.code);
           setValue(`items.${index}.name`, material.name);
@@ -175,11 +172,6 @@ export default function EditPrForm({ id }: Props) {
     0
   );
 
-  useEffect(() => {
-    const committee = mockCommittees.find(c => c.id === Number(watchCommitteeType));
-    setSelectedCommittee(committee || null);
-  }, [watchCommitteeType]);
-
   const onSubmit = (data: any) => {
     console.log("Updated Form Data:", { id, ...data });
     alert("บันทึกการแก้ไขข้อมูลเรียบร้อย");
@@ -190,9 +182,8 @@ export default function EditPrForm({ id }: Props) {
     <form onSubmit={handleSubmit(onSubmit)}>
       <PageContentLayout
         title="แก้ไขคำขอจัดซื้อ/จัดจ้าง (PR)"
-
         actions={
-          <>
+          <div className="flex items-center gap-2">
             <ActionBtn
               type="button"
               variant="secondary"
@@ -201,111 +192,157 @@ export default function EditPrForm({ id }: Props) {
             >
               ย้อนกลับ
             </ActionBtn>
-            <ActionBtn type="submit" variant="primary" icon={<Save size={18} />}>
+            <ActionBtn
+              type="button"
+              variant="secondary"
+              icon={<RotateCcw size={18} />}
+              onClick={() => {
+                const prData = getPrById(id);
+                if (prData) reset(prData);
+              }}
+            >
+              ล้างค่า
+            </ActionBtn>
+            <ActionBtn
+              type="submit"
+              variant="primary"
+              icon={<Save size={18} />}
+            >
               บันทึกการแก้ไข
             </ActionBtn>
-          </>
+          </div>
         }
       >
-        <div className="max-w-5xl mx-auto p-6 space-y-8">
-          {/* Sections from PurchaseRequisitionForm... */}
-          {/* 1. ข้อมูลทั่วไปและงบประมาณ */}
+        <div className="max-w-5xl mx-auto space-y-6">
+          {/* 1. ข้อมูลทั่วไปและแหล่งเงิน */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2 border-b pb-3 mb-4">
-              1. ข้อมูลทั่วไปและงบประมาณ
+              1. ข้อมูลทั่วไปและแหล่งเงิน (General Info & Source of Fund)
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="col-span-2">
-                <Select
-                  name="torId"
-                  control={control}
-                  label="อ้างอิงรายการร่างข้อกำหนด (Select Approved TOR)"
-                  required
-                  disabled
-                  placeholder="-- ค้นหาและเลือก TOR ที่อนุมัติแล้ว --"
-                  options={mockApprovedTORs.map((t) => ({
-                    label: `[${t.id}] ${t.projectName} (ราคากลาง: ${t.medianPrice.toLocaleString()})`,
-                    value: t.id,
-                  }))}
-                />
-              </div>
 
+            <div className="mb-6">
+              <Select
+                name="budgetId"
+                control={control}
+                label="เลือกรายการงบประมาณ (Select Budget Code)"
+                required
+                placeholder="-- ค้นหารหัสงบประมาณ / ชื่อรายการ --"
+                options={mockBudget.map((b) => ({
+                  label: `[${b.projectCode}] ${
+                    b.name
+                  } (คงเหลือ: ${b.balance.toLocaleString()})`,
+                  value: b.id,
+                }))}
+              />
+              {watchBudgetId && (
+                <div className="mt-2 flex gap-4 text-xs text-indigo-700">
+                  <span className="flex items-center gap-1">
+                    <Wallet size={12} /> งบปี:{" "}
+                    {mockBudget.find((b) => b.id === watchBudgetId)?.year}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <CheckCircle2 size={12} /> หน่วยงานเจ้าของงบ:{" "}
+                    {mockBudget.find((b) => b.id === watchBudgetId)?.department}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="col-span-2">
                 <Input
                   name="subject"
                   control={control}
                   label="เรื่อง (Subject)"
                   required
-                  placeholder="ระบุเรื่อง..."
+                  placeholder="เช่น ขออนุมัติซื้อวัสดุสำนักงาน..."
                 />
               </div>
 
               <Input
                 name="department"
                 control={control}
-                label="หน่วยงานเจ้าของเรื่อง"
+                label="หน่วยงานผู้ขอ (Requester Dept)"
                 disabled
               />
               <DatePicker
                 name="useDate"
                 control={control}
-                label="วันที่ต้องการใช้พัสดุ"
+                label="วันที่ต้องการใช้พัสดุ (Required Date)"
                 required
               />
+            </div>
+          </div>
 
-              <div>
+          {/* 2. งบประมาณและราคากลาง */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h4 className="text-lg font-bold text-[#003B71] border-b pb-3 mb-4 flex items-center gap-2">
+              2. การควบคุมวงเงิน (Budget Control)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                 <Input
-                  name="budget"
+                  name="budgetAmount"
                   control={control}
-                  label="วงเงินงบประมาณ (Budget)"
+                  label="วงเงินงบประมาณคงเหลือ (Remaining Budget)"
                   type="number"
                   required
                   disabled
-                  decimalPlaces={2}
                 />
+                <div className="flex justify-between items-center mt-1">
+                  <p className="text-xs text-gray-500">
+                    ยอดเงินสูงสุดที่สามารถขอซื้อได้
+                  </p>
+                  <p
+                    className={`text-xs font-bold ${
+                      watchBudgetAmount && totalAmount > watchBudgetAmount
+                        ? "text-red-600"
+                        : "text-green-600"
+                    }`}
+                  >
+                    ยอดขอซื้อจริง: {totalAmount.toLocaleString()} บาท
+                  </p>
+                </div>
               </div>
-
-              <div>
+              <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <Input
                   name="standardPrice"
                   control={control}
                   label="ราคากลาง (Median Price)"
                   type="number"
                   required
-                  disabled
-                  decimalPlaces={2}
+                  placeholder="0.00"
                 />
                 <div className="flex justify-between items-center mt-1">
-                  <p className="text-xs text-gray-500">อ้างอิงจากใบ TOR</p>
-                  <p
-                    className={`text-xs font-bold ${
-                      totalAmount > watchStandardPrice
-                        ? "text-red-600"
-                        : "text-green-600"
-                    }`}
-                  >
-                    ยอดขอซื้อ: {totalAmount.toLocaleString()} บาท
+                  <p className="text-xs text-gray-500">
+                    ระบุเพื่อเปรียบเทียบราคา
                   </p>
+                  {watchStandardPrice &&
+                    totalAmount > watchStandardPrice &&
+                    watchStandardPrice > 0 && (
+                      <p className="text-xs text-orange-600 font-bold flex items-center gap-1">
+                        <AlertTriangle size={12} /> สูงกว่าราคากลาง
+                      </p>
+                    )}
                 </div>
               </div>
-
               <div className="col-span-2">
                 <TextArea
                   name="reason"
                   control={control}
                   label="เหตุผลและความจำเป็น (Rationale)"
+                  rows={3}
                   required
-                  rows={4}
-                  placeholder="อธิบายเหตุผลความจำเป็น..."
+                  placeholder="ระบุเหตุผลความจำเป็น..."
                 />
               </div>
             </div>
           </div>
 
-          {/* 2. วิธีการและหลักเกณฑ์ */}
+          {/* 3. วิธีการและหลักเกณฑ์ */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2 border-b pb-3 mb-4">
-              2. วิธีการและหลักเกณฑ์
+              3. วิธีการจัดหาและเกณฑ์พิจารณา
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Select
@@ -315,8 +352,14 @@ export default function EditPrForm({ id }: Props) {
                 required
                 options={[
                   { label: "วิธีเฉพาะเจาะจง", value: "specific" },
-                  { label: "วิธีประกาศเชิญชวนทั่วไป (e-bidding)", value: "bidding" },
-                  { label: "วิธีตลาดอิเล็กทรอนิกส์ (e-market)", value: "market" },
+                  {
+                    label: "วิธีประกาศเชิญชวนทั่วไป (e-bidding)",
+                    value: "bidding",
+                  },
+                  {
+                    label: "วิธีตลาดอิเล็กทรอนิกส์ (e-market)",
+                    value: "market",
+                  },
                   { label: "วิธีคัดเลือก", value: "selection" },
                 ]}
               />
@@ -332,30 +375,36 @@ export default function EditPrForm({ id }: Props) {
                   { label: "เกณฑ์ประสิทธิภาพต่อราคา", value: "performance" },
                 ]}
               />
-
               <div className="col-span-2">
                 <Input
                   name="methodReason"
                   control={control}
-                  label="เหตุผลที่ต้องซื้อหรือจ้างโดยวิธีนั้น"
-                  placeholder="เช่น เนื่องจากวงเงินไม่เกิน 500,000 บาท..."
+                  label="เหตุผลที่ต้องซื้อ/จ้างโดยวิธีนั้น (ถ้ามี)"
+                  placeholder="เช่น วงเงินไม่เกิน 5 แสนบาท"
                 />
               </div>
             </div>
           </div>
 
-          {/* 3. รายการพัสดุ */}
+          {/* 4. รายการพัสดุ */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
             <div className="flex justify-between items-center border-b pb-3 mb-4">
               <h4 className="text-lg font-bold text-[#003B71]">
-                3. รายการพัสดุ (Items)
+                4. รายการพัสดุ (Items)
               </h4>
               <ActionBtn
                 type="button"
                 size="sm"
                 icon={<Plus size={16} />}
                 onClick={() =>
-                  append({ itemId: "", code: "", name: "", qty: 1, unit: "", price: 0 })
+                  append({
+                    itemId: "",
+                    code: "",
+                    name: "",
+                    qty: 1,
+                    unit: "",
+                    price: 0,
+                  })
                 }
               >
                 เพิ่มรายการ
@@ -368,7 +417,7 @@ export default function EditPrForm({ id }: Props) {
                   <tr>
                     <th className="px-4 py-3 text-center w-12">#</th>
                     <th className="px-4 py-3 w-[150px]">รหัสพัสดุ (FSN)</th>
-                    <th className="px-4 py-3">รายการ</th>
+                    <th className="px-4 py-3">รายการ (Description)</th>
                     <th className="px-4 py-3 text-center w-24">จำนวน</th>
                     <th className="px-4 py-3 text-center w-24">หน่วย</th>
                     <th className="px-4 py-3 text-right w-32">ราคา/หน่วย</th>
@@ -380,15 +429,17 @@ export default function EditPrForm({ id }: Props) {
                   {fields.map((item, index) => (
                     <tr key={item.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3 text-center">{index + 1}</td>
-                      <td className="px-4 py-3 font-mono text-xs">
+                      <td className="px-4 py-3">
                         <Input
-                          name={`items.${index}.code`}
                           control={control}
+                          name={`items.${index}.code`}
                           readOnly
+                          className="w-full bg-gray-50 border border-gray-200 rounded py-1 px-2 font-mono text-xs"
                           placeholder="-"
+                          // {...control.register(`items.${index}.code`)}
                         />
                       </td>
-                      <td className="px-4 py-3 font-medium text-gray-900">
+                      <td className="px-4 py-3">
                         <Autocomplete
                           name={`items.${index}.itemId`}
                           control={control}
@@ -401,60 +452,60 @@ export default function EditPrForm({ id }: Props) {
                         />
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <input
+                        <Input
+                          control={control}
+                          name={`items.${index}.qty`}
                           type="number"
-                          className="w-full text-center bg-transparent border border-gray-200 rounded py-1"
-                          {...control.register(`items.${index}.qty`, {
-                            valueAsNumber: true,
-                          })}
+                          className="w-full text-center bg-white border border-gray-200 rounded py-1"
                         />
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <input
+                        <Input
+                          control={control}
+                          name={`items.${index}.unit`}
                           readOnly
-                          className="w-full text-center bg-transparent border border-gray-200 rounded py-1"
-                          {...control.register(`items.${index}.unit`)}
+                          className="w-full text-center bg-gray-50 border border-gray-200 rounded py-1"
+
                         />
                       </td>
                       <td className="px-4 py-3 text-right">
                         <input
                           readOnly
                           type="number"
-                          className="w-full text-right bg-transparent border border-gray-200 rounded py-1 font-mono"
+                          className="w-full text-right bg-gray-50 border border-gray-200 rounded py-1 font-mono"
                           {...control.register(`items.${index}.price`, {
                             valueAsNumber: true,
                           })}
                         />
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-[#003B71]">
-                        {(watchItems && watchItems[index]
-                          ? (watchItems[index].qty || 0) *
-                            (watchItems[index].price || 0)
-                          : 0
+                        {(
+                          (watchItems?.[index]?.qty || 0) *
+                          (watchItems?.[index]?.price || 0)
                         ).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <ActionBtn
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="sm"
                           onClick={() => remove(index)}
+                          className="text-gray-400 hover:text-red-500"
                         >
                           <Trash2 size={16} />
-                        </ActionBtn>
+                        </button>
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-blue-50/30 font-bold text-gray-800">
+                  <tr className="bg-blue-50/50 font-bold text-gray-800">
                     <td colSpan={6} className="px-4 py-3 text-right">
                       รวมเป็นเงินทั้งสิ้น
                     </td>
                     <td
                       className={`px-4 py-3 text-right text-lg ${
-                        totalAmount > watchStandardPrice
+                        watchBudgetAmount && totalAmount > watchBudgetAmount
                           ? "text-red-600"
                           : "text-[#003B71]"
                       }`}
+                      colSpan={2}
                     >
                       {totalAmount.toLocaleString()}
                     </td>
@@ -463,63 +514,17 @@ export default function EditPrForm({ id }: Props) {
                 </tbody>
               </table>
             </div>
-          </div>
-
-          {/* 4. แต่งตั้งคณะกรรมการ */}
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <div className="flex justify-between items-center border-b pb-3 mb-4">
-              <h4 className="text-lg font-bold text-[#003B71]">
-                4. แต่งตั้งคณะกรรมการ
-              </h4>
-              <div className="flex gap-2 items-center">
-                <div className="w-64">
-                  <Select
-                    name="committeeType"
-                    control={control}
-                    placeholder="เลือกชุดคณะกรรมการ..."
-                    options={mockCommittees.map((c) => ({
-                      label: `[${c.orderNo}] คณะกรรมการสำหรับโครงการ ID: ${c.projectId}`,
-                      value: c.id.toString(),
-                    }))}
-                  />
-                </div>
-              </div>
-            </div>
-            {selectedCommittee && (
-              <div className="bg-white border border-gray-200 rounded-lg p-4 mt-4 animate-in fade-in">
-                <p className="text-sm font-semibold text-gray-700 mb-3 underline decoration-blue-200 decoration-2 underline-offset-4">
-                  ชุดคณะกรรมการที่เลือก: {selectedCommittee.orderNo}
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {selectedCommittee.committeeMembers.map((person: any, index: number) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100 hover:border-blue-200 transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[#003B71] font-bold text-sm shadow-sm">
-                          {person.name.charAt(0)}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">
-                            {person.name}
-                          </p>
-                          <p className="text-xs text-gray-500 flex items-center gap-1">
-                            ตำแหน่ง:{" "}
-                            <span className="font-semibold text-[#003B71]">
-                              {person.position}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            {watchBudgetAmount && totalAmount > watchBudgetAmount && (
+              <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2">
+                <AlertTriangle size={18} />
+                <b>คำเตือน:</b> ยอดเงินที่ขอซื้อ ({totalAmount.toLocaleString()}
+                ) สูงกว่าวงเงินงบประมาณคงเหลือ (
+                {watchBudgetAmount?.toLocaleString()})
               </div>
             )}
           </div>
 
-          {/* 5. เอกสารประกอบ */}
+          {/* 5. เอกสารประกอบ (Attachments) */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2 border-b pb-3 mb-4">
               5. เอกสารประกอบ (Attachments)
@@ -545,7 +550,12 @@ export default function EditPrForm({ id }: Props) {
                   <p className="text-xs text-gray-400 mb-2 group-hover:text-gray-600">
                     ผู้ขอซื้อ/จ้าง
                   </p>
-                  <ActionBtn type="button" variant="ghost" size="sm" icon={<PenTool size={14} />}>
+                  <ActionBtn
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={<PenTool size={14} />}
+                  >
                     เซ็นชื่อ
                   </ActionBtn>
                 </div>
@@ -561,7 +571,9 @@ export default function EditPrForm({ id }: Props) {
                     หัวหน้าเจ้าหน้าที่พัสดุ
                   </p>
                 </div>
-                <p className="text-sm font-medium">(........................................)</p>
+                <p className="text-sm font-medium">
+                  (........................................)
+                </p>
                 <p className="text-xs text-gray-500">หัวหน้าเจ้าหน้าที่พัสดุ</p>
                 <p className="text-xs text-gray-400">...../...../..........</p>
               </div>
@@ -569,12 +581,14 @@ export default function EditPrForm({ id }: Props) {
               {/* ผู้อนุมัติ */}
               <div className="flex flex-col items-center space-y-2">
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 w-full h-32 flex flex-col items-center justify-center bg-gray-50">
-                  <p className="text-xs text-gray-400">
-                    ผู้อำนวยการกองพัสดุฯ
-                  </p>
+                  <p className="text-xs text-gray-400">ผู้อำนวยการกองพัสดุฯ</p>
                 </div>
-                <p className="text-sm font-medium">(........................................)</p>
-                <p className="text-xs text-gray-500">ผู้อำนวยการกองพัสดุและบริการ</p>
+                <p className="text-sm font-medium">
+                  (........................................)
+                </p>
+                <p className="text-xs text-gray-500">
+                  ผู้อำนวยการกองพัสดุและบริการ
+                </p>
                 <p className="text-xs text-gray-400">...../...../..........</p>
               </div>
             </div>

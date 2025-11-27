@@ -15,21 +15,7 @@ import Select from "@/components/form/Select";
 import Input from "@/components/form/input/InputField";
 
 import { getPlanById } from "@/data/mockPlans";
-// --- Mock Data Sources ---
-const budgetSources = [
-  {
-    label: "โครงการจ้างพัฒนาระบบบริหารงานพัสดุ (3,000,000 บ.)",
-    value: "BUD-67-001",
-    amount: 3000000,
-    remain: 3000000,
-  },
-  {
-    label: "ซื้อวัสดุสำนักงาน ส่วนกลาง (500,000 บ.)",
-    value: "BUD-67-002",
-    amount: 500000,
-    remain: 120000,
-  },
-];
+import { mockPrs } from "@/data/mockPrs";
 
 const procurementSteps = [
   "1. ขออนุมัติในหลักการดำเนินการจัดซื้อจัดจ้าง",
@@ -69,7 +55,7 @@ export default function EditPlan({ id }: Props) {
   const { control, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       fiscalYear: "2568",
-      budgetRef: "",
+      prRef: "", // Changed from budgetRef
       projectName: "",
       amount: "",
       method: "e-Bidding",
@@ -80,7 +66,8 @@ export default function EditPlan({ id }: Props) {
 
   // --- State & Watch ---
   const [selectedBudget, setSelectedBudget] = useState<any>(null);
-  const watchBudgetRef = watch("budgetRef");
+  const watchPrRef = watch("prRef"); // Changed from watchBudgetRef
+  console.log("watchPrRef", watchPrRef)
   const watchPlanData = watch("planData");
   const watchActualData = watch("actualData");
 
@@ -111,10 +98,17 @@ export default function EditPlan({ id }: Props) {
   }, [id, reset]);
 
   // Update Budget Info
+  // When a PR is selected, set the selectedBudget state for display
   useEffect(() => {
-    const budget = budgetSources.find((b) => b.value === watchBudgetRef);
-    setSelectedBudget(budget || null);
-  }, [watchBudgetRef]);
+    const selectedPr = mockPrs.find((pr) => pr.id === watchPrRef);
+    if (selectedPr) {
+      setSelectedBudget({
+        label: `[${selectedPr.id}] ${selectedPr.subject}`,
+        amount: parseFloat(watch("amount") || "0"), // Use the amount from the form itself
+        remain: selectedPr.budgetAmount, // Use budgetAmount for remaining display
+      });
+    }
+  }, [watchPrRef, watch]);
 
   // ค้นหาเดือนทั้งหมดที่มีการติ๊กช่อง "เบิกจ่ายเงิน" (ขั้นตอนที่ 11)
   const disbursementMonths = Object.keys(watchActualData || {})
@@ -241,12 +235,15 @@ export default function EditPlan({ id }: Props) {
                 ]}
               />
               <Select
-                name="budgetRef"
+                name="prRef"
                 control={control}
-                label="เลือกโครงการ/รายการงบประมาณ (จากเมนูจัดทำงบฯ) *"
+                label="เลือกโครงการ/รายการ (จากบันทึกคำขอ PR) *"
                 required
-                options={budgetSources}
-                placeholder="-- เลือกงบประมาณ --"
+                options={mockPrs.map((pr) => ({
+                  label: `[${pr.id}] ${pr.subject}`,
+                  value: pr.id,
+                }))}
+                placeholder="-- ค้นหาจากเลขที่ PR หรือชื่อเรื่อง --"
               />
             </div>
             {selectedBudget && (

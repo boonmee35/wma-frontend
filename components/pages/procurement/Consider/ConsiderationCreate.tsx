@@ -23,10 +23,12 @@ import {
 const mockAnnouncements = [
   {
     id: "ANN-68-015",
-    subject: "ประกวดราคาซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
+    subject: "จัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
     method: "e-bidding",
     budget: 2800000,
     medianPrice: 2800000,
+    medianPriceMin: 2750000,
+    medianPriceMax: 2850000,
     department: "ฝ่ายเทคโนโลยีสารสนเทศ",
     openingDate: "2024-11-25",
     committeeMembers: [
@@ -37,10 +39,12 @@ const mockAnnouncements = [
   },
   {
     id: "ANN-68-016",
-    subject: "จ้างเหมาบริการทำความสะอาด ประจำปี 2568",
+    subject: "จัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1/2568",
     method: "e-bidding",
     budget: 1200000,
     medianPrice: 1180000,
+    medianPriceMin: 1150000,
+    medianPriceMax: 1210000,
     department: "ฝ่ายบริหารทั่วไป",
     openingDate: "2024-11-26",
     committeeMembers: [
@@ -60,6 +64,8 @@ export default function ConsiderationCreate() {
       method: "",
       budget: 0,
       medianPrice: 0,
+      medianPriceMin: 0,
+      medianPriceMax: 0,
 
       // Bidders List
       bidders: [
@@ -68,6 +74,7 @@ export default function ConsiderationCreate() {
           offeredPrice: 0,
           technicalResult: "pass",
           status: "pending",
+          reason: "",
         },
       ],
 
@@ -119,6 +126,8 @@ export default function ConsiderationCreate() {
       );
       setValue("budget", ann.budget);
       setValue("medianPrice", ann.medianPrice);
+      setValue("medianPriceMin", ann.medianPriceMin);
+      setValue("medianPriceMax", ann.medianPriceMax);
       setValue("committeeMembers", ann.committeeMembers); // Auto-fill committee
     } else {
       // Clear fields if no announcement is selected
@@ -126,6 +135,8 @@ export default function ConsiderationCreate() {
       setValue("method", "");
       setValue("budget", 0);
       setValue("medianPrice", 0);
+      setValue("medianPriceMin", 0);
+      setValue("medianPriceMax", 0);
       setValue("committeeMembers", [{}]); // Reset committee
     }
   }, [watchAnnouncementId, setValue]);
@@ -227,6 +238,20 @@ export default function ConsiderationCreate() {
                   type="number"
                   disabled
                 />
+                <Input
+                  name="medianPriceMin"
+                  control={control}
+                  label="ราคาต่ำสุดที่สืบได้ (บาท)"
+                  type="number"
+                  disabled
+                />
+                <Input
+                  name="medianPriceMax"
+                  control={control}
+                  label="ราคาสูงสุดที่สืบได้ (บาท)"
+                  type="number"
+                  disabled
+                />
               </div>
             </div>
           </div>
@@ -247,6 +272,7 @@ export default function ConsiderationCreate() {
                     offeredPrice: 0,
                     technicalResult: "pass",
                     status: "pending",
+                    reason: "",
                   })
                 }
               >
@@ -261,6 +287,9 @@ export default function ConsiderationCreate() {
                     <th className="px-4 py-3 w-10 text-center">#</th>
                     <th className="px-4 py-3 min-w-[250px]">
                       ชื่อผู้ยื่นข้อเสนอ (Bidder Name)
+                    </th>
+                    <th className="px-4 py-3 min-w-[300px]">
+                      เหตุผลประกอบการพิจารณา (Reason)
                     </th>
                     <th className="px-4 py-3 text-right w-[180px]">
                       ราคาที่เสนอ (บาท)
@@ -280,6 +309,13 @@ export default function ConsiderationCreate() {
                           name={`bidders.${index}.name`}
                           control={control}
                           placeholder="ระบุชื่อบริษัท/หจก."
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Input
+                          name={`bidders.${index}.reason`}
+                          control={control}
+                          placeholder="เช่น คุณสมบัติครบถ้วน, ราคาต่ำสุด"
                         />
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -314,7 +350,7 @@ export default function ConsiderationCreate() {
                   {bidderFields.length === 0 && (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="px-4 py-8 text-center text-gray-400 italic"
                       >
                         ยังไม่มีรายชื่อผู้เสนอราคา กรุณากด "เพิ่มรายชื่อ"

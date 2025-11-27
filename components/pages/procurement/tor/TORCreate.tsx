@@ -50,6 +50,8 @@ export default function CreateTorPage() {
 
       // Median Price
       medianPriceTotal: "", // ราคากลางรวม
+      medianPriceMin: "", // ราคาต่ำสุด
+      medianPriceMax: "", // ราคาสูงสุด
       medianPriceSource: "", // ที่มาของราคากลาง
       medianPriceDate: "", // วันที่กำหนดราคากลาง
 
@@ -216,17 +218,31 @@ export default function CreateTorPage() {
               <DollarSign size={20} /> 3. การกำหนดราคากลาง (Median Price
               Determination)
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Input
+                name="medianPriceMin"
+                control={control}
+                label="ราคาต่ำสุดที่สืบได้ (บาท)"
+                type="number"
+                placeholder="0.00"
+              />
+              <Input
+                name="medianPriceMax"
+                control={control}
+                label="ราคาสูงสุดที่สืบได้ (บาท)"
+                type="number"
+                placeholder="0.00"
+              />
               <Input
                 name="medianPriceTotal"
                 control={control}
-                label="วงเงินราคากลางรวม (Total Median Price)"
+                label="วงเงินราคากลางรวม (บาท)"
                 required
                 type="number"
                 placeholder="0.00"
               />
               <DatePicker
-                name="medianPriceDate"
+                name="medianPriceDate" 
                 control={control}
                 label="วันที่กำหนดราคากลาง"
                 required

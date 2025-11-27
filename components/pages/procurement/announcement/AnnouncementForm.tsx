@@ -21,36 +21,31 @@ import Input from "@/components/form/input/InputField";
 import DatePicker from "@/components/form/date-picker";
 import DropzoneInput from "@/components/form/input/DropZone";
 
-// --- Mock Data: PR ที่อนุมัติแล้ว ---
-const mockApprovedPRs = [
-  {
-    id: "PR-68-001",
-    subject: "ขออนุมัติจัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
-    budget: 2800000,
-    medianPrice: 2800000,
-    method: "e-Bidding",
-    department: "ฝ่ายเทคโนโลยีสารสนเทศ",
-  },
-  {
-    id: "PR-68-002",
-    subject: "ขอจ้างเหมาบริการทำความสะอาด ประจำปี 2568",
-    budget: 1200000,
-    medianPrice: 1180000,
-    method: "e-Bidding",
-    department: "ฝ่ายบริหารทั่วไป",
-  },
-];
+import { mockTors } from "@/data/mockTors";
+
+// --- Mock Data: TORs (assuming approved TORs are in mockTors) ---
+const mockApprovedTors = mockTors.map((tor) => ({
+  torId: tor.id,
+  subject: tor.subject,
+  budget: tor.budgetAmount,
+  medianPrice: tor.medianPriceTotal,
+  medianPriceMin: tor.medianPriceMin,
+  medianPriceMax: tor.medianPriceMax,
+  method: tor.method,
+}));
 
 export default function AnnouncementCreatePage() {
   const { control, handleSubmit, setValue, watch, reset } = useForm({
     defaultValues: {
-      prId: "",
+      torId: "", // Changed from prId
 
       // General Info (Auto-fill)
       projectName: "",
       method: "",
       budget: 0,
       medianPrice: 0,
+      medianPriceMin: 0,
+      medianPriceMax: 0,
 
       // Announcement Details
       announcementNo: "",
@@ -73,21 +68,23 @@ export default function AnnouncementCreatePage() {
     },
   });
 
-  const watchPrId = watch("prId");
+  const watchTorId = watch("torId");
   const watchBudget = watch("budget");
   const watchBidBondPercent = watch("bidBondPercent");
 
   // ใช้ useEffect เพื่อติดตามการเปลี่ยนแปลงของ prId
   useEffect(() => {
-    const pr = mockApprovedPRs.find((p) => p.id === watchPrId);
-    if (pr) {
-      setValue("projectName", pr.subject);
-      setValue("method", pr.method);
-      setValue("budget", pr.budget);
-      setValue("medianPrice", pr.medianPrice);
+    const tor = mockApprovedTors.find((t) => t.torId === watchTorId);
+    if (tor) {
+      setValue("projectName", tor.subject);
+      setValue("method", tor.method);
+      setValue("budget", tor.budget);
+      setValue("medianPrice", tor.medianPrice);
+      setValue("medianPriceMin", tor.medianPriceMin);
+      setValue("medianPriceMax", tor.medianPriceMax);
       // การคำนวณ bidBondAmount จะถูกจัดการโดย useEffect ตัวถัดไป
     }
-  }, [watchPrId, setValue]);
+  }, [watchTorId, setValue]);
 
   // Auto Recalculate Bid Bond if budget or % changes
   useEffect(() => {
@@ -107,13 +104,6 @@ export default function AnnouncementCreatePage() {
         title="สร้างประกาศเชิญชวน (Create Announcement)"
         actions={
           <>
-            <ActionBtn
-              type="button"
-              variant="ghost"
-              icon={<Printer size={16} />}
-            >
-              ตัวอย่าง
-            </ActionBtn>
             <ActionBtn
               type="button"
               variant="secondary"
@@ -137,14 +127,14 @@ export default function AnnouncementCreatePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="col-span-2">
               <Select
-                name="prId"
+                name="torId"
                 control={control}
-                label="อ้างอิงใบขอซื้อ/จ้าง (Ref PR No.)"
+                label="อ้างอิง TOR (Ref TOR No.)"
                 required
-                placeholder="-- เลือกใบขอซื้อ/จ้างที่อนุมัติแล้ว --"
-                options={mockApprovedPRs.map((p) => ({
-                  label: `[${p.id}] ${p.subject} (${p.method})`,
-                  value: p.id,
+                placeholder="-- เลือก TOR ที่อนุมัติแล้ว --"
+                options={mockApprovedTors.map((t) => ({
+                  label: `[${t.torId}] ${t.subject}`,
+                  value: t.torId,
                 }))}
               />
             </div>
@@ -166,6 +156,20 @@ export default function AnnouncementCreatePage() {
               name="medianPrice"
               control={control}
               label="ราคากลาง (บาท)"
+              type="number"
+              disabled
+            />
+            <Input
+              name="medianPriceMin"
+              control={control}
+              label="ราคาต่ำสุดที่สืบได้ (บาท)"
+              type="number"
+              disabled
+            />
+            <Input
+              name="medianPriceMax"
+              control={control}
+              label="ราคาสูงสุดที่สืบได้ (บาท)"
               type="number"
               disabled
             />

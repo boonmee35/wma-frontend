@@ -9,11 +9,13 @@ export type PRItem = {
 
 export type PurchaseRequisition = {
   id: string; // PR-2567-10-001
+  prRef: string; // PR-68-001
   torId: string; // TOR-68-001
   subject: string;
   department: string;
   useDate: string; // YYYY-MM-DD
-  budget: number;
+  budgetId: string; // Link to mockBudget
+  budgetAmount: number; // The budget's remaining balance
   standardPrice: number;
   totalAmount: number; // Add this for list page
   reason: string;
@@ -29,11 +31,13 @@ export type PurchaseRequisition = {
 export const mockPrs: PurchaseRequisition[] = [
   {
     id: "PR-2568-002",
+    prRef: "PR-68-002",
     torId: "TOR-68-003", // อ้างอิง TOR ซื้อวัสดุ
-    subject: "ขออนุมัติจัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
+    subject: "ขออนุมัติจัดซื้อวัสดุสำนักงาน (เบิกจาก: ค่าวัสดุสำนักงาน)",
     department: "ฝ่ายบริหารทั่วไป",
     useDate: "2025-01-10",
-    budget: 45000,
+    budgetId: "1", // Link to 'ค่าวัสดุสำนักงาน'
+    budgetAmount: 120000,
     standardPrice: 44500,
     totalAmount: 44400,
     reason: "เพื่อใช้ในการดำเนินงานประจำวันของฝ่ายบริหารทั่วไป",
@@ -55,12 +59,14 @@ export const mockPrs: PurchaseRequisition[] = [
     status: "pending",
   },
   {
-    id: "PR-2568-003",
+    id: "PR-2568-001",
+    prRef: "PR-68-001",
     torId: "TOR-68-002", // อ้างอิง TOR ซื้อ Server
-    subject: "ขออนุมัติจัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
+    subject: "ขออนุมัติจัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (เบิกจาก: ค่าครุภัณฑ์คอมพิวเตอร์)",
     department: "ฝ่ายเทคโนโลยีสารสนเทศ",
     useDate: "2025-03-01",
-    budget: 2800000,
+    budgetId: "2", // Link to 'ค่าครุภัณฑ์คอมพิวเตอร์'
+    budgetAmount: 2800000,
     standardPrice: 2800000,
     totalAmount: 2780000,
     reason: "เพื่อทดแทนเครื่องเดิมที่เสื่อมสภาพและมีอายุการใช้งานเกิน 5 ปี",

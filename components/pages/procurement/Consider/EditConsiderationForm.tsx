@@ -29,19 +29,23 @@ import {
 const mockAnnouncements = [
   {
     id: "ANN-68-015",
-    subject: "ประกวดราคาซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
+    subject: "จัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
     method: "e-bidding",
     budget: 2800000,
     medianPrice: 2800000,
+    medianPriceMin: 2750000,
+    medianPriceMax: 2850000,
     department: "ฝ่ายเทคโนโลยีสารสนเทศ",
     openingDate: "2024-11-25",
   },
   {
     id: "ANN-68-016",
-    subject: "จ้างเหมาบริการทำความสะอาด ประจำปี 2568",
+    subject: "จัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1/2568",
     method: "e-bidding",
     budget: 1200000,
     medianPrice: 1180000,
+    medianPriceMin: 1150000,
+    medianPriceMax: 1210000,
     department: "ฝ่ายบริหารทั่วไป",
     openingDate: "2024-11-26",
   },
@@ -54,7 +58,14 @@ interface Props {
 export default function EditConsiderationForm({ id }: Props) {
   const router = useRouter();
   const { control, handleSubmit, setValue, watch, reset } =
-    useForm<Consideration>();
+    useForm<Consideration & { medianPriceMin?: number; medianPriceMax?: number }>(
+      {
+        defaultValues: {
+          medianPriceMin: 0,
+          medianPriceMax: 0,
+        },
+      }
+    );
 
   const {
     fields: bidderFields,
@@ -73,17 +84,14 @@ export default function EditConsiderationForm({ id }: Props) {
 
   // --- Fetch and populate data for editing ---
   useEffect(() => {
-    const data = getConsiderationById(id);
-    if (data) {
-      reset(data); // Populate form with existing consideration data
-
-      // Find and set the committee based on the project's announcementId
-      // const projectCommittee = mockProjectCommittees.find(
-      //   (p) => p.announcementId === data.announcementId
-      // );
-      // if (projectCommittee) {
-      //   setValue("committeeMembers", projectCommittee.committee);
-      // }
+    const considerationData = getConsiderationById(id);
+    if (considerationData) {
+      const announcementData = mockAnnouncements.find(
+        (a) => a.id === considerationData.announcementId
+      );
+      // Combine data to include min/max prices from the announcement
+      const fullData = { ...considerationData, ...announcementData };
+      reset(fullData as any); // Populate form with combined data
     } else {
       alert("ไม่พบข้อมูลผลการพิจารณา");
       router.back();
@@ -174,6 +182,20 @@ export default function EditConsiderationForm({ id }: Props) {
                   type="number"
                   disabled
                 />
+                <Input
+                  name="medianPriceMin"
+                  control={control}
+                  label="ราคาต่ำสุดที่สืบได้ (บาท)"
+                  type="number"
+                  disabled
+                />
+                <Input
+                  name="medianPriceMax"
+                  control={control}
+                  label="ราคาสูงสุดที่สืบได้ (บาท)"
+                  type="number"
+                  disabled
+                />
               </div>
             </div>
           </div>
@@ -194,6 +216,7 @@ export default function EditConsiderationForm({ id }: Props) {
                     offeredPrice: 0,
                     technicalResult: "pass",
                     status: "pending",
+                    reason: "",
                   })
                 }
               >
@@ -201,13 +224,16 @@ export default function EditConsiderationForm({ id }: Props) {
               </ActionBtn>
             </div>
 
-            <div className="overflow-x-auto border rounded-lg shadow-sm">
+            <div className="border rounded-lg shadow-sm">
               <table className="w-full text-sm text-left text-gray-600">
                 <thead className="bg-gray-50 text-gray-700 uppercase text-xs font-semibold">
                   <tr>
                     <th className="px-4 py-3 w-10 text-center">#</th>
                     <th className="px-4 py-3 min-w-[250px]">
                       ชื่อผู้ยื่นข้อเสนอ (Bidder Name)
+                    </th>
+                    <th className="px-4 py-3 min-w-[300px]">
+                      เหตุผลประกอบการพิจารณา (Reason)
                     </th>
                     <th className="px-4 py-3 text-right w-[180px]">
                       ราคาที่เสนอ (บาท)
@@ -227,6 +253,13 @@ export default function EditConsiderationForm({ id }: Props) {
                           name={`bidders.${index}.name`}
                           control={control}
                           placeholder="ระบุชื่อบริษัท/หจก."
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Input
+                          name={`bidders.${index}.reason`}
+                          control={control}
+                          placeholder="เช่น คุณสมบัติครบถ้วน, ราคาต่ำสุด"
                         />
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -261,7 +294,7 @@ export default function EditConsiderationForm({ id }: Props) {
                   {bidderFields.length === 0 && (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="px-4 py-8 text-center text-gray-400 italic"
                       >
                         ยังไม่มีรายชื่อผู้เสนอราคา กรุณากด "เพิ่มรายชื่อ"

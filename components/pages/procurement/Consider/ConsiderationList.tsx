@@ -10,7 +10,7 @@ import { mockConsiderations, Consideration } from "@/data/mockConsiderations";
 const formatDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString("th-TH", { dateStyle: "medium" });
 
-const formatCurrency = (amount: number) =>
+export const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("th-TH", {
     style: "currency",
     currency: "THB",
