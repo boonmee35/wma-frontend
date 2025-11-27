@@ -5,8 +5,9 @@ import PageContentLayout from "@/components/layout/PageContentLayout";
 import ActionBtn from "@/components/buttons/ActionBtn";
 import DataTable, { Column } from "@/components/tables/DataTable";
 import { Plus, Edit, Trash2 } from "lucide-react";
-import { mockTors, TorData } from "@/data/mockTors";
+import { mockTors } from "@/data/mockTors";
 import { mockProjects } from "@/data/mockProjects";
+import { formatCurrency } from "../Consider/ConsiderationList";
 
 export default function TorListPage() {
   // Join data to get project name
@@ -30,7 +31,7 @@ export default function TorListPage() {
       header: "ราคากลาง (บาท)",
       accessorKey: "medianPriceTotal",
       align: "right",
-      render: (row) => row.medianPriceTotal.toLocaleString("en-US", { minimumFractionDigits: 2 }),
+      render: (row) => formatCurrency(Number(row.medianPriceTotal)),
     },
     {
       header: "จัดการ",

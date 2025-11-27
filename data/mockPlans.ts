@@ -1,6 +1,7 @@
 export interface ProcurementPlan {
   id: string;
   fiscalYear: string;
+  prRef: string;
   budgetRef: string;
   projectName: string;
   amount: number;
@@ -15,6 +16,7 @@ export const mockPlans: ProcurementPlan[] = [
   {
     id: "PLAN-2568-001",
     fiscalYear: "2568",
+    prRef: "PR-2568-001",
     budgetRef: "BUD-67-001",
     projectName: "จัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
     amount: 2800000,
@@ -44,6 +46,7 @@ export const mockPlans: ProcurementPlan[] = [
   {
     id: "PLAN-2568-002",
     fiscalYear: "2568",
+    prRef: "PR-2568-002",
     budgetRef: "BUD-67-002",
     projectName: "จัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
     amount: 120000,
@@ -66,7 +69,8 @@ export const mockPlans: ProcurementPlan[] = [
   {
     id: "PLAN-2568-003",
     fiscalYear: "2568",
-    budgetRef: "BUD-67-002",
+    prRef: "PR-2568-003",
+    budgetRef: "BUD-67-003",
     projectName: "จัดจ้างทำความสะอาดอาคารสำนักงานใหญ่",
     amount: 350000,
     method: "e-Bidding",

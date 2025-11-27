@@ -4,11 +4,12 @@ import PageContentLayout from "@/components/layout/PageContentLayout";
 import { useForm } from "react-hook-form";
 import {
   Save,
-  ArrowLeft,
+  RotateCcw,
   FileText,
   Briefcase,
   DollarSign,
   Paperclip,
+  ArrowLeft,
 } from "lucide-react";
 import ActionBtn from "@/components/buttons/ActionBtn";
 import Input from "@/components/form/input/InputField";
@@ -17,7 +18,7 @@ import DatePicker from "@/components/form/date-picker";
 import TextArea from "@/components/form/input/TextArea";
 import DropzoneInput from "@/components/form/input/DropZone";
 import { mockProjects } from "@/data/mockProjects";
-import { getTorById } from "@/data/mockTors";
+import { getTorById, TOR } from "@/data/mockTors";
 import { useRouter } from "next/navigation";
 
 interface Props {
@@ -26,57 +27,22 @@ interface Props {
 
 export default function EditTorPage({ id }: Props) {
   const router = useRouter();
-  const { control, handleSubmit, setValue, watch, reset } = useForm({
-    defaultValues: {
-      projectId: "",
-      projectCode: "",
-      method: "",
-      budgetAmount: "",
-      background: "",
-      objective: "",
-      scopeOfWork: "",
-      qualification: "",
-      deliveryTime: "",
-      warranty: "",
-      medianPriceTotal: "",
-      medianPriceSource: "",
-      medianPriceDate: "",
-      attachments: [],
-    },
-  });
+  const { control, handleSubmit, reset } = useForm<TOR>();
 
   useEffect(() => {
-    const torId = parseInt(id, 10);
-    if (isNaN(torId)) {
-      alert("รหัส TOR ไม่ถูกต้อง");
-      router.back();
-      return;
-    }
-
-    const torData = getTorById(torId);
-    if (torData) {
-      const project = mockProjects.find(
-        (p) => p.id === Number(torData.projectId)
-      );
-      reset({
-        ...torData,
-        medianPriceTotal: torData.medianPriceTotal.toString(),
-        // Fill read-only fields from project
-        projectCode: project?.projectCode || "",
-        method: project?.method || "",
-        budgetAmount: project?.budgetAmount.toLocaleString() || "",
-        attachments: torData.attachments as any || [], // Ensure attachments are handled correctly
-      });
+    const data = getTorById(id);
+    if (data) {
+      reset(data);
     } else {
       alert("ไม่พบข้อมูล TOR");
       router.back();
     }
   }, [id, reset, router]);
 
-  const onSubmit = (data: any) => {
-    console.log("Updated TOR Data:", { id, ...data });
-    alert("บันทึกการแก้ไข TOR เรียบร้อยแล้ว");
-    router.push("/procurement/tor"); // Redirect to list page
+  const onSubmit = (data: TOR) => {
+    console.log("Updated TOR Data:", data);
+    alert("บันทึกการแก้ไขร่าง TOR และราคากลางเรียบร้อยแล้ว");
+    router.push("/procurement/tor"); // Assuming this is the list page
   };
 
   return (
@@ -114,9 +80,10 @@ export default function EditTorPage({ id }: Props) {
                 <Select
                   name="projectId"
                   control={control}
-                  label="โครงการ (Project)"
+                  label="เลือกโครงการ (Select Project)"
                   required
                   disabled // Cannot change project in edit mode
+                  placeholder="-- เลือกโครงการเพื่อทำ TOR --"
                   options={mockProjects.map((p) => ({
                     label: `${p.projectCode} : ${p.projectName}`,
                     value: p.id.toString(),
@@ -200,11 +167,25 @@ export default function EditTorPage({ id }: Props) {
               <DollarSign size={20} /> 3. การกำหนดราคากลาง (Median Price
               Determination)
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Input
+                name="medianPriceMin"
+                control={control}
+                label="ราคาต่ำสุดที่สืบได้ (บาท)"
+                type="number"
+                placeholder="0.00"
+              />
+              <Input
+                name="medianPriceMax"
+                control={control}
+                label="ราคาสูงสุดที่สืบได้ (บาท)"
+                type="number"
+                placeholder="0.00"
+              />
               <Input
                 name="medianPriceTotal"
                 control={control}
-                label="วงเงินราคากลางรวม (Total Median Price)"
+                label="วงเงินราคากลางรวม (บาท)"
                 required
                 type="number"
                 placeholder="0.00"

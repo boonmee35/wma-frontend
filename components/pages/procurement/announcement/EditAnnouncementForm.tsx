@@ -18,30 +18,19 @@ import Input from "@/components/form/input/InputField";
 import DatePicker from "@/components/form/date-picker";
 import DropzoneInput from "@/components/form/input/DropZone";
 import { useRouter } from "next/navigation";
-import {
-  getAnnouncementById,
-  Announcement,
-} from "@/data/mockAnnouncements";
+import { getAnnouncementById, Announcement } from "@/data/mockAnnouncements";
+import { mockTors } from "@/data/mockTors";
 
-// --- Mock Data: PR ที่อนุมัติแล้ว (ควรมาจากแหล่งเดียวกันกับหน้า Create) ---
-const mockApprovedPRs = [
-  {
-    id: "PR-68-001",
-    subject: "ขออนุมัติจัดซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
-    budget: 2800000,
-    medianPrice: 2800000,
-    method: "e-Bidding",
-    department: "ฝ่ายเทคโนโลยีสารสนเทศ",
-  },
-  {
-    id: "PR-68-002",
-    subject: "ขออนุมัติจัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
-    budget: 1200000,
-    medianPrice: 1180000,
-    method: "e-Bidding",
-    department: "ฝ่ายบริหารทั่วไป",
-  },
-];
+// --- Mock Data: TORs (assuming approved TORs are in mockTors) ---
+const mockApprovedTors = mockTors.map((tor) => ({
+  torId: tor.id,
+  subject: tor.subject,
+  budget: tor.budgetAmount,
+  medianPrice: tor.medianPriceTotal,
+  medianPriceMin: tor.medianPriceMin,
+  medianPriceMax: tor.medianPriceMax,
+  method: tor.method,
+}));
 
 interface Props {
   id: string;
@@ -49,16 +38,29 @@ interface Props {
 
 export default function EditAnnouncementForm({ id }: Props) {
   const router = useRouter();
-  const { control, handleSubmit, setValue, watch, reset } = useForm<Announcement>();
+  const { control, handleSubmit, setValue, watch, reset } =
+    useForm<Announcement & { medianPriceMin?: number; medianPriceMax?: number }>(
+      {
+        defaultValues: {
+          medianPriceMin: 0,
+          medianPriceMax: 0,
+        },
+      }
+    );
 
   const watchBudget = watch("budget");
   const watchBidBondPercent = watch("bidBondPercent");
 
   // --- Fetch and populate data for editing ---
   useEffect(() => {
-    const data = getAnnouncementById(id);
-    if (data) {
-      reset(data); // Populate form with existing data
+    const announcementData = getAnnouncementById(id);
+    if (announcementData) {
+      const torData = mockApprovedTors.find(
+        (t) => t.torId === announcementData.torId
+      );
+      // Combine announcement data with TOR data (min/max prices)
+      const fullData = { ...announcementData, ...torData };
+      reset(fullData as any); // Populate form with combined data
     } else {
       alert("ไม่พบข้อมูลประกาศ");
       router.back();
@@ -111,15 +113,15 @@ export default function EditAnnouncementForm({ id }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="col-span-2">
                 <Select
-                  name="prId"
+                  name="torId"
                   control={control}
-                  label="อ้างอิงใบขอซื้อ/จ้าง (Ref PR No.)"
+                  label="อ้างอิง TOR (Ref TOR No.)"
                   required
-                  disabled // Disable PR selection in edit mode
-                  placeholder="-- เลือกใบขอซื้อ/จ้างที่อนุมัติแล้ว --"
-                  options={mockApprovedPRs.map((p) => ({
-                    label: `[${p.id}] ${p.subject} (${p.method})`,
-                    value: p.id,
+                  disabled // Disable TOR selection in edit mode
+                  placeholder="-- เลือก TOR ที่อนุมัติแล้ว --"
+                  options={mockApprovedTors.map((t) => ({
+                    label: `[${t.torId}] ${t.subject}`,
+                    value: t.torId,
                   }))}
                 />
               </div>
@@ -146,6 +148,20 @@ export default function EditAnnouncementForm({ id }: Props) {
                 name="medianPrice"
                 control={control}
                 label="ราคากลาง (บาท)"
+                type="number"
+                disabled
+              />
+              <Input
+                name="medianPriceMin"
+                control={control}
+                label="ราคาต่ำสุดที่สืบได้ (บาท)"
+                type="number"
+                disabled
+              />
+              <Input
+                name="medianPriceMax"
+                control={control}
+                label="ราคาสูงสุดที่สืบได้ (บาท)"
                 type="number"
                 disabled
               />

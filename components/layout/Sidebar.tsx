@@ -37,8 +37,10 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
   const { isCollapsed } = useSidebar();
   const isExpanded = currentMenu === menuKey;
 
-  const isChildActive = links.some(
-    (link) => link.href && pathname.startsWith(link.href)
+  const isChildActive = links.some((link) =>
+    link.href
+      ? pathname === link.href || pathname.startsWith(link.href + "/")
+      : false
   );
 
   return (
@@ -99,7 +101,9 @@ const SidebarSection: React.FC<SidebarSectionProps> = ({
           }`}
         >
           {links.map((link, index) => {
-            const isLinkActive = link.href && pathname === link.href;
+            const isLinkActive = link.href
+              ? pathname === link.href || pathname.startsWith(link.href + "/")
+              : false;
             return (
               <li key={index} className="text-sm">
                 {link.href && link.href.startsWith("/api/") ? (
@@ -172,8 +176,8 @@ const Sidebar: React.FC = () => {
     if (!menuAll || menuAll.length === 0) return;
 
     const section = menuAll.find((item) =>
-      item.sub_item?.some(
-        (link: LinkType) => link.href && pathname.startsWith(link.href)
+      item.sub_item?.some((link: LinkType) =>
+        link.href ? pathname.startsWith(link.href) : false
       )
     );
 

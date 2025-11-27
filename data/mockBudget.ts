@@ -8,7 +8,7 @@ export const mockBudget = [
         projectCode: "BUD-67-001",
         amount: 500000,
         balance: 120000,
-        department: "procurement",
+        department: "ฝ่ายจัดซื้อ",
         startDate: "2023-10-01",
         endDate: "2024-09-30",
         description: "งบสำหรับซื้อวัสดุสิ้นเปลืองภายในสำนักงาน"
@@ -20,9 +20,9 @@ export const mockBudget = [
         typeCode: "CAPEX",
         name: "ค่าครุภัณฑ์คอมพิวเตอร์",
         projectCode: "BUD-67-002",
-        amount: 1500000,
-        balance: 1500000,
-        department: "it",
+        amount: 2800000,
+        balance: 2800000,
+        department: "ฝ่ายเทคโนโลยีสารสนเทศ",
         startDate: "2023-10-01",
         endDate: "2024-09-30",
         description: "จัดซื้อคอมพิวเตอร์ทดแทนของเดิม 20 เครื่อง"
@@ -36,7 +36,7 @@ export const mockBudget = [
         projectCode: "BUD-67-003",
         amount: 800000,
         balance: 400000,
-        department: "secretary",
+        department: "ฝ่ายเลขาธิการ",
         startDate: "2023-10-01",
         endDate: "2024-09-30",
         description: "จ้างพนักงานทำความสะอาดและรปภ."

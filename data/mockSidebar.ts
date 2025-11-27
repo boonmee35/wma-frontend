@@ -108,23 +108,23 @@ export const mockMenus: MockMenu[] = [
     },
     {
         id: 6,
-        code: "PCMALL",
-        type: "MENU",
-        label: "หน้าหลัก",
-        href: "/procurement/index",
-        icon: null,
-        seq: "101",
-        groupCode: "G1",
-        groupName: "ระบบการจัดซื้อจัดจ้าง"
-    },
-    {
-        id: 7,
         code: "BG",
         type: "MENU",
         label: "จัดทำงบประมาณ",
         href: "/procurement/budget",
         icon: null,
         seq: "102",
+        groupCode: "G1",
+        groupName: "ระบบการจัดซื้อจัดจ้าง"
+    },
+    {
+        id: 7,
+        code: "PR",
+        type: "MENU",
+        label: "บันทึกคำขอ (PR)",
+        href: "/procurement/pr",
+        icon: null,
+        seq: "107",
         groupCode: "G1",
         groupName: "ระบบการจัดซื้อจัดจ้าง"
     },
@@ -174,17 +174,6 @@ export const mockMenus: MockMenu[] = [
     },
     {
         id: 12,
-        code: "PR",
-        type: "MENU",
-        label: "บันทึกคำขอ (PR)",
-        href: "/procurement/pr",
-        icon: null,
-        seq: "107",
-        groupCode: "G1",
-        groupName: "ระบบการจัดซื้อจัดจ้าง"
-    },
-    {
-        id: 13,
         code: "MR",
         type: "MENU",
         label: "ประกาศเชิญชวน",
@@ -195,7 +184,7 @@ export const mockMenus: MockMenu[] = [
         groupName: "ระบบการจัดซื้อจัดจ้าง"
     },
     {
-        id: 14,
+        id: 13,
         code: "CONSIDER",
         type: "MENU",
         label: "บันทึกผลการพิจารณา",
@@ -206,7 +195,7 @@ export const mockMenus: MockMenu[] = [
         groupName: "ระบบการจัดซื้อจัดจ้าง"
     },
     {
-        id: 15,
+        id: 14,
         code: "STDPRC",
         type: "MENU",
         label: "ใบสั่งซื้อ/สั่งจ้าง (PO)",
@@ -217,7 +206,7 @@ export const mockMenus: MockMenu[] = [
         groupName: "ระบบการจัดซื้อจัดจ้าง"
     },
     {
-        id: 16,
+        id: 15,
         code: "STDPRC",
         type: "MENU",
         label: "บริหารสัญญาและตรวจรับ",
