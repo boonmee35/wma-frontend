@@ -54,6 +54,11 @@ export default function AsBorrowListPage() {
   return (
     <PageContentLayout
       title="ประวัติการยืม–คืนทรัพย์สิน"
+      // actions={
+      //           <ActionButton variant="primary" icon={<Plus size={18} />} onClick={() => router.push("/asset/berrow/create")}>
+      //             บันทึกกายืม-คืน
+      //           </ActionButton>
+      //         }
     >
       <DataTable
         columns={columns}
