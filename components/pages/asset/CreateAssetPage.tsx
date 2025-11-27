@@ -9,6 +9,9 @@ import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/Select";
 import { useRouter, useParams } from "next/navigation";
 import DatePicker from "@/components/form/date-picker";
+import ActionButton from "@/components/buttons/ActionBtn";
+import { ArrowLeft, Save } from "lucide-react";
+import DepartmentSelect from "@/components/form/DepartmentSelect";
 
 // --- 1. ฟังก์ชันสร้างรหัสทรัพย์สิน (FSN) ---
 export const generateFSN = (categoryType: MainCategory = "durable") => {
@@ -22,7 +25,7 @@ export const generateFSN = (categoryType: MainCategory = "durable") => {
   const prefix = prefixMap[categoryType] || "AST";
   const currentYearBE = new Date().getFullYear() + 543;
 
-  const assetsThisYear = mockAssets.filter((asset) => 
+  const assetsThisYear = mockAssets.filter((asset) =>
     asset.id.startsWith(`${prefix}-${currentYearBE}`)
   );
 
@@ -142,11 +145,11 @@ interface AssetFormData {
 export default function AssetRegisterFormPage() {
   const router = useRouter();
   const params = useParams();
-  
+
   // ตรวจสอบว่าเป็นโหมด Edit หรือ Create
   const assetId = params?.id as string | undefined;
   const isEditMode = !!assetId && assetId !== "new";
-  
+
   const [loading, setLoading] = useState(isEditMode);
   const [pageTitle, setPageTitle] = useState("จัดทำทะเบียนคุมทรัพย์สินถาวร");
 
@@ -175,10 +178,10 @@ export default function AssetRegisterFormPage() {
   useEffect(() => {
     if (isEditMode) {
       const asset = mockAssets.find((a) => a.id === assetId);
-      
+
       if (asset) {
         setPageTitle(`แก้ไขทะเบียนทรัพย์สิน: ${asset.name}`);
-        
+
         // Reset form with existing data
         reset({
           id: asset.id,
@@ -224,7 +227,7 @@ export default function AssetRegisterFormPage() {
           personInCharge: asset.personInCharge,
           location: asset.location,
         });
-        
+
         setLoading(false);
       } else {
         alert("ไม่พบข้อมูลทรัพย์สิน");
@@ -281,7 +284,7 @@ export default function AssetRegisterFormPage() {
     };
 
     console.log(isEditMode ? "Update Asset:" : "Create Asset:", assetData);
-    
+
     if (isEditMode) {
       // TODO: เรียก API สำหรับ Update
       alert(`แก้ไขทะเบียนทรัพย์สิน ${data.id} สำเร็จ`);
@@ -289,7 +292,7 @@ export default function AssetRegisterFormPage() {
       // TODO: เรียก API สำหรับ Create
       alert(`บันทึกทะเบียนทรัพย์สินใหม่ ${data.id} สำเร็จ`);
     }
-    
+
     router.back();
   };
 
@@ -306,36 +309,48 @@ export default function AssetRegisterFormPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-8">
-      <PageContentLayout title={pageTitle}>
+      <PageContentLayout
+        title={pageTitle}
+        actions={
+          <div className="flex gap-2">
+            <ActionButton type="button" variant="secondary" onClick={() => router.back()} icon={<ArrowLeft size={16} />}>
+              ยกเลิก
+            </ActionButton>
+            <ActionButton type="submit" variant="primary" icon={<Save size={16} />}>
+              {isEditMode ? "บันทึกการแก้ไข" : "บันทึกทะเบียน"}
+            </ActionButton>
+          </div>
+        }
+      >
         <div className="max-w-5xl mx-auto pb-10">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            
+
             {/* 1. ข้อมูลทั่วไป */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
                 ข้อมูลทั่วไปและประเภทสินทรัพย์
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input 
-                  name="id" 
-                  control={control} 
-                  label="รหัสทรัพย์สิน (Asset No.)" 
-                  disabled 
-                  readOnly 
+                <Input
+                  name="id"
+                  control={control}
+                  label="รหัสทรัพย์สิน (Asset No.)"
+                  disabled
+                  readOnly
                 />
-                <Input 
-                  name="fiscalYear" 
-                  control={control} 
-                  label="ปีงบประมาณ" 
-                  type="number" 
-                  required 
+                <Input
+                  name="fiscalYear"
+                  control={control}
+                  label="ปีงบประมาณ"
+                  type="text"
+                  required
                 />
-                
-                <Select 
-                  name="mainCategory" 
-                  control={control} 
-                  label="ประเภทหลัก" 
-                  options={mainCategoryOptions} 
+
+                <Select
+                  name="mainCategory"
+                  control={control}
+                  label="ประเภทหลัก"
+                  options={mainCategoryOptions}
                   required
                   disabled={isEditMode} // ไม่ให้เปลี่ยนประเภทตอนแก้ไข
                   onChange={(e) => {
@@ -345,32 +360,32 @@ export default function AssetRegisterFormPage() {
                   }}
                 />
 
-                <Select 
-                  name="subCategory" 
-                  control={control} 
-                  label="ประเภทย่อย/ชนิด" 
-                  options={subCategoryOptions[watchMainCategory as keyof typeof subCategoryOptions] || []} 
-                  required 
+                <Select
+                  name="subCategory"
+                  control={control}
+                  label="ประเภทย่อย/ชนิด"
+                  options={subCategoryOptions[watchMainCategory as keyof typeof subCategoryOptions] || []}
+                  required
                 />
 
-                <Input 
-                  name="name" 
-                  control={control} 
-                  label="ชื่อรายการทรัพย์สิน" 
-                  placeholder="ระบุชื่อเต็มของทรัพย์สิน" 
-                  required 
-                  className="md:col-span-2" 
+                <Input
+                  name="name"
+                  control={control}
+                  label="ชื่อรายการทรัพย์สิน"
+                  placeholder="ระบุชื่อเต็มของทรัพย์สิน"
+                  required
+                  className="md:col-span-2"
                 />
-                <Input 
-                  name="brand" 
-                  control={control} 
-                  label="ยี่ห้อ/บริษัทผู้ผลิต" 
-                  placeholder="เช่น Dell, Toyota, Sansiri" 
+                <Input
+                  name="brand"
+                  control={control}
+                  label="ยี่ห้อ/บริษัทผู้ผลิต"
+                  placeholder="เช่น Dell, Toyota, Sansiri"
                 />
-                <Input 
-                  name="model" 
-                  control={control} 
-                  label="รุ่น/แบบ (Model)" 
+                <Input
+                  name="model"
+                  control={control}
+                  label="รุ่น/แบบ (Model)"
                 />
               </div>
             </div>
@@ -382,36 +397,36 @@ export default function AssetRegisterFormPage() {
                   รายละเอียดจำเพาะ (ครุภัณฑ์)
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input 
-                    name="serial" 
-                    control={control} 
-                    label="Serial Number (S/N)" 
-                    placeholder="ระบุหมายเลขเครื่อง" 
+                  <Input
+                    name="serial"
+                    control={control}
+                    label="Serial Number (S/N)"
+                    placeholder="ระบุหมายเลขเครื่อง"
                   />
-                  
+
                   {watchSubCategory === "vehicle" && (
                     <>
-                      <Input 
-                        name="licensePlate" 
-                        control={control} 
-                        label="ทะเบียนรถ" 
-                        placeholder="กข-xxxx" 
+                      <Input
+                        name="licensePlate"
+                        control={control}
+                        label="ทะเบียนรถ"
+                        placeholder="กข-xxxx"
                       />
-                      <Input 
-                        name="chassisNo" 
-                        control={control} 
-                        label="เลขตัวถัง" 
+                      <Input
+                        name="chassisNo"
+                        control={control}
+                        label="เลขตัวถัง"
                       />
-                      <Input 
-                        name="engineNo" 
-                        control={control} 
-                        label="เลขเครื่องยนต์" 
+                      <Input
+                        name="engineNo"
+                        control={control}
+                        label="เลขเครื่องยนต์"
                       />
-                      <Input 
-                        name="cc" 
-                        control={control} 
-                        label="ขนาดความจุ (CC)" 
-                        type="number" 
+                      <Input
+                        name="cc"
+                        control={control}
+                        label="ขนาดความจุ (CC)"
+                        type="number"
                       />
                     </>
                   )}
@@ -425,45 +440,45 @@ export default function AssetRegisterFormPage() {
                   รายละเอียดจำเพาะ (ที่ดิน)
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Input 
-                    name="deedNumber" 
-                    control={control} 
-                    label="เลขที่โฉนด" 
-                    required 
+                  <Input
+                    name="deedNumber"
+                    control={control}
+                    label="เลขที่โฉนด"
+                    required
                   />
-                  <Input 
-                    name="landNumber" 
-                    control={control} 
-                    label="เลขที่ดิน" 
+                  <Input
+                    name="landNumber"
+                    control={control}
+                    label="เลขที่ดิน"
                   />
-                  <Input 
-                    name="surveyPage" 
-                    control={control} 
-                    label="หน้าสำรวจ" 
+                  <Input
+                    name="surveyPage"
+                    control={control}
+                    label="หน้าสำรวจ"
                   />
-                  <Input 
-                    name="mapSheet" 
-                    control={control} 
-                    label="ระวาง" 
+                  <Input
+                    name="mapSheet"
+                    control={control}
+                    label="ระวาง"
                   />
-                  <Input 
-                    name="rai" 
-                    control={control} 
-                    label="เนื้อที่ (ไร่)" 
-                    type="number" 
+                  <Input
+                    name="rai"
+                    control={control}
+                    label="เนื้อที่ (ไร่)"
+                    type="number"
                   />
                   <div className="flex gap-2">
-                    <Input 
-                      name="ngan" 
-                      control={control} 
-                      label="(งาน)" 
+                    <Input
+                      name="ngan"
+                      control={control}
+                      label="(งาน)"
                       type="number"
                       step="0.01"
                     />
-                    <Input 
-                      name="wah" 
-                      control={control} 
-                      label="(ตร.ว.)" 
+                    <Input
+                      name="wah"
+                      control={control}
+                      label="(ตร.ว.)"
                       type="number"
                       step="0.01"
                     />
@@ -478,23 +493,23 @@ export default function AssetRegisterFormPage() {
                   รายละเอียดจำเพาะ (อาคาร/สิ่งปลูกสร้าง)
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input 
-                    name="address" 
-                    control={control} 
-                    label="ตั้งอยู่บนเลขที่" 
+                  <Input
+                    name="address"
+                    control={control}
+                    label="ตั้งอยู่บนเลขที่"
                   />
-                  <Input 
-                    name="areaSize" 
-                    control={control} 
-                    label="พื้นที่ใช้สอย (ตร.ม.)" 
+                  <Input
+                    name="areaSize"
+                    control={control}
+                    label="พื้นที่ใช้สอย (ตร.ม.)"
                     type="number"
                     step="0.01"
                   />
-                  <Input 
-                    name="structureType" 
-                    control={control} 
-                    label="ลักษณะโครงสร้าง" 
-                    placeholder="เช่น คอนกรีตเสริมเหล็ก" 
+                  <Input
+                    name="structureType"
+                    control={control}
+                    label="ลักษณะโครงสร้าง"
+                    placeholder="เช่น คอนกรีตเสริมเหล็ก"
                   />
                 </div>
               </div>
@@ -506,38 +521,38 @@ export default function AssetRegisterFormPage() {
                 การได้มาและแหล่งเงิน
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Select 
-                  name="budgetSource" 
-                  control={control} 
-                  label="แหล่งเงิน" 
-                  options={budgetSourceOptions} 
+                <Select
+                  name="budgetSource"
+                  control={control}
+                  label="แหล่งเงิน"
+                  options={budgetSourceOptions}
                 />
-                <Select 
-                  name="acquisitionMethod" 
-                  control={control} 
-                  label="วิธีการได้มา" 
-                  options={acquisitionMethodOptions} 
+                <Select
+                  name="acquisitionMethod"
+                  control={control}
+                  label="วิธีการได้มา"
+                  options={acquisitionMethodOptions}
                 />
-                <DatePicker 
-                  name="receiveDate" 
-                  control={control} 
-                  label="วันที่ตรวจรับ/ขึ้นทะเบียน" 
+                <DatePicker
+                  name="receiveDate"
+                  control={control}
+                  label="วันที่ตรวจรับ/ขึ้นทะเบียน"
                 />
-                
-                <Input 
-                  name="contractNo" 
-                  control={control} 
-                  label="เลขที่สัญญา/ใบสั่งซื้อ" 
+
+                <Input
+                  name="contractNo"
+                  control={control}
+                  label="เลขที่สัญญา/ใบสั่งซื้อ"
                 />
-                <DatePicker 
-                  name="contractDate" 
-                  control={control} 
-                  label="วันที่ลงนามสัญญา" 
+                <DatePicker
+                  name="contractDate"
+                  control={control}
+                  label="วันที่ลงนามสัญญา"
                 />
-                <Input 
-                  name="vendorName" 
-                  control={control} 
-                  label="ผู้ขาย/ผู้รับจ้าง/ผู้บริจาค" 
+                <Input
+                  name="vendorName"
+                  control={control}
+                  label="ผู้ขาย/ผู้รับจ้าง/ผู้บริจาค"
                 />
               </div>
             </div>
@@ -548,45 +563,45 @@ export default function AssetRegisterFormPage() {
                 มูลค่าและค่าเสื่อมราคา (Accounting)
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Input 
-                  name="value" 
-                  control={control} 
-                  label="มูลค่าทุน (บาท)" 
-                  type="number" 
-                  required 
+                <Input
+                  name="value"
+                  control={control}
+                  label="มูลค่าทุน (บาท)"
+                  type="number"
+                  required
                 />
-                <Input 
-                  name="salvageValue" 
-                  control={control} 
-                  label="ราคาซาก (บาท)" 
-                  type="number" 
-                  placeholder="ปกติ 1 บาท" 
+                <Input
+                  name="salvageValue"
+                  control={control}
+                  label="ราคาซาก (บาท)"
+                  type="number"
+                  placeholder="ปกติ 1 บาท"
                 />
-                <Input 
-                  name="usefulLife" 
-                  control={control} 
-                  label="อายุการใช้งาน (ปี)" 
-                  type="number" 
+                <Input
+                  name="usefulLife"
+                  control={control}
+                  label="อายุการใช้งาน (ปี)"
+                  type="text"
                 />
-                <Input 
-                  name="depreciationRate" 
-                  control={control} 
-                  label="อัตราค่าเสื่อม (%)" 
-                  type="number" 
+                <Input
+                  name="depreciationRate"
+                  control={control}
+                  label="อัตราค่าเสื่อม (%)"
+                  type="number"
                 />
               </div>
-              
+
               {watchMainCategory !== "land" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 border-t pt-4">
-                  <DatePicker 
-                    name="warrantyStart" 
-                    control={control} 
-                    label="วันเริ่มรับประกัน" 
+                  <DatePicker
+                    name="warrantyStart"
+                    control={control}
+                    label="วันเริ่มรับประกัน"
                   />
-                  <DatePicker 
-                    name="warrantyEnd" 
-                    control={control} 
-                    label="วันสิ้นสุดรับประกัน" 
+                  <DatePicker
+                    name="warrantyEnd"
+                    control={control}
+                    label="วันสิ้นสุดรับประกัน"
                   />
                 </div>
               )}
@@ -598,49 +613,31 @@ export default function AssetRegisterFormPage() {
                 หน่วยงานครอบครองและสถานที่
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input 
-                  name="department" 
-                  control={control} 
-                  label="หน่วยงานที่รับผิดชอบ" 
-                  required 
+                <DepartmentSelect
+                  name="department"
+                  control={control}
+                  label="หน่วยงานที่รับผิดชอบ"
+                  required
                 />
-                <Input 
-                  name="personInCharge" 
-                  control={control} 
-                  label="ผู้เบิก/ผู้รับผิดชอบ" 
+                <Input
+                  name="personInCharge"
+                  control={control}
+                  label="ผู้เบิก/ผู้รับผิดชอบ"
                 />
-                <Input 
-                  name="location" 
-                  control={control} 
-                  label="สถานที่ตั้ง/เก็บรักษา" 
-                  placeholder="ระบุอาคาร ชั้น ห้อง" 
-                  required 
+                <Input
+                  name="location"
+                  control={control}
+                  label="สถานที่ตั้ง/เก็บรักษา"
+                  placeholder="ระบุอาคาร ชั้น ห้อง"
+                  required
                 />
-                <Select 
-                  name="status" 
-                  control={control} 
-                  label="สถานะปัจจุบัน" 
-                  options={statusOptions} 
+                <Select
+                  name="status"
+                  control={control}
+                  label="สถานะปัจจุบัน"
+                  options={statusOptions}
                 />
               </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-4 pt-4">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => router.back()}
-              >
-                ยกเลิก
-              </Button>
-              <Button 
-                type="submit" 
-                variant="primary" 
-                className="w-40"
-              >
-                {isEditMode ? "บันทึกการแก้ไข" : "บันทึกทะเบียน"}
-              </Button>
             </div>
           </form>
         </div>

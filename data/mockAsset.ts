@@ -1,3 +1,5 @@
+import { Department, DepartmentGroup } from './mockDepartment'; 
+
 // --- 1. Type Definitions & Interfaces ---
 
 export type AssetStatus = 
@@ -136,7 +138,7 @@ export const mockAssets: Asset[] = [
     serial: "SN-DELL-001",
 
     // Location
-    department: "ไอที",
+    department: Department.CENTRAL,
     location: "สำนักงาน ชั้น 3",
     personInCharge: "สมชาย ใจดี",
 
@@ -174,7 +176,7 @@ export const mockAssets: Asset[] = [
     warrantyEnd: "2026-01-15",
     status: "ถูกยืม",
     location: "แผนกการตลาด",
-    department: "การตลาด",
+    department: Department.PR,
   },
   {
     id: "AST-2568-003",
@@ -192,7 +194,7 @@ export const mockAssets: Asset[] = [
     warrantyEnd: "2030-01-10",
     status: "ปกติ",
     location: "ห้อง Server Room",
-    department: "ไอที",
+    department: Department.CENTRAL,
   },
   {
     id: "AST-2568-004",
@@ -210,7 +212,7 @@ export const mockAssets: Asset[] = [
     warrantyEnd: "2026-02-01",
     status: "ปกติ",
     location: "แผนกขาย",
-    department: "ขาย",
+    department: Department.REVENUE,
   },
   {
     id: "AST-2568-005",
@@ -228,7 +230,7 @@ export const mockAssets: Asset[] = [
     warrantyEnd: "2029-12-20",
     status: "ซ่อมบำรุง",
     location: "ตู้ Rack ชั้น 2",
-    department: "ไอที",
+    department: Department.CENTRAL,
   },
 
   // ==========================================
@@ -251,7 +253,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2024-03-15",
     status: "ปกติ",
     location: "โรงจอดรถอาคาร 1",
-    department: "ยานพาหนะ",
+    department: Department.CENTRAL,
   },
   {
     id: "AST-VEH-002",
@@ -267,7 +269,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2024-06-20",
     status: "ถูกยืม",
     location: "ไซท์งานก่อสร้าง",
-    department: "วิศวกรรม",
+    department: Department.ENGINEERING_STANDARD,
   },
   {
     id: "AST-VEH-003",
@@ -283,7 +285,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2023-11-05",
     status: "ปกติ",
     location: "ลานจอดผู้บริหาร",
-    department: "บริหาร",
+    department: Department.DIRECTOR,
   },
   {
     id: "AST-VEH-004",
@@ -297,7 +299,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2022-02-10",
     status: "ปกติ",
     location: "จุดจอดรถรับส่ง",
-    department: "ธุรการ",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-VEH-005",
@@ -311,7 +313,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2017-08-15",
     status: "จำหน่าย",
     location: "โกดังสินค้า",
-    department: "โลจิสติกส์",
+    department: Department.ADMIN_SUPPORT,
   },
 
   // ==========================================
@@ -332,7 +334,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2007-01-01",
     status: "ปกติ",
     location: "ถ.วิภาวดีรังสิต",
-    department: "บริหารทรัพย์สิน",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-LAND-002",
@@ -349,7 +351,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2012-05-20",
     status: "ปกติ",
     location: "ถ.บางนา-ตราด",
-    department: "บริหารทรัพย์สิน",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-LAND-003",
@@ -364,7 +366,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2017-09-15",
     status: "ปกติ",
     location: "อ.คลองหลวง",
-    department: "บริหารทรัพย์สิน",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-LAND-004",
@@ -381,7 +383,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2019-03-10",
     status: "ปกติ",
     location: "อ.เมือง เชียงใหม่",
-    department: "บริหารสาขา",
+    department: Department.OPERATION1_BRANCH,
   },
   {
     id: "AST-LAND-005",
@@ -396,7 +398,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2015-11-11",
     status: "เสื่อมสภาพ",
     location: "จ.อยุธยา",
-    department: "บริหารทรัพย์สิน",
+    department: Department.ADMIN_SUPPORT,
   },
 
   // ==========================================
@@ -416,7 +418,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2009-02-14",
     status: "ปกติ",
     location: "สำนักงานใหญ่",
-    department: "อาคารสถานที่",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-BLD-002",
@@ -431,7 +433,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2013-06-01",
     status: "ซ่อมบำรุง",
     location: "บางนา",
-    department: "โลจิสติกส์",
+    department: Department.ADMIN_SUPPORT,
   },
   {
     id: "AST-BLD-003",
@@ -445,7 +447,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2013-06-01",
     status: "ปกติ",
     location: "ทางเข้าหลัก",
-    department: "รปภ.",
+    department: Department.CENTRAL,
   },
   {
     id: "AST-BLD-004",
@@ -459,7 +461,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2017-04-20",
     status: "ปกติ",
     location: "ด้านหลังอาคาร 1",
-    department: "สวัสดิการ",
+    department: Department.HR,
   },
   {
     id: "AST-BLD-005",
@@ -473,7 +475,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2020-01-15",
     status: "ปกติ",
     location: "จ.เชียงใหม่",
-    department: "บริหารสาขา",
+    department: Department.OPERATION1_BRANCH,
   },
 
   // ==========================================
@@ -491,7 +493,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2025-01-05",
     status: "ปกติ",
     location: "ห้องเอกสารรวม",
-    department: "ธุรการ",
+    department: Department.CENTRAL,
   },
   {
     id: "AST-OFF-002",
@@ -504,7 +506,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2024-11-20",
     status: "ปกติ",
     location: "ห้อง CEO",
-    department: "บริหาร",
+    department: Department.DIRECTOR,
   },
   {
     id: "AST-OFF-003",
@@ -517,7 +519,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2024-11-20",
     status: "ชำรุด",
     location: "ห้องเก็บของเสีย",
-    department: "บริหาร",
+    department: Department.DIRECTOR,
   },
   {
     id: "AST-OFF-004",
@@ -530,7 +532,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2023-08-10",
     status: "ปกติ",
     location: "ห้องประชุมใหญ่",
-    department: "บริหาร",
+    department: Department.DIRECTOR,
   },
   {
     id: "AST-OFF-005",
@@ -544,7 +546,7 @@ export const mockAssets: Asset[] = [
     receiveDate: "2025-02-10",
     status: "ปกติ",
     location: "ห้องประชุมใหญ่",
-    department: "ไอที",
+    department: Department.CENTRAL,
   },
 ];
 
@@ -554,17 +556,17 @@ export const mockTransferHistory: TransferAction[] = [
   {
     id: "TR-2568-001",
     assetId: "AST-2568-001", // คอมพิวเตอร์ Dell
-    fromDept: "ธุรการ",
-    toDept: "ไอที",
+    fromDept: Department.ADMIN_SUPPORT,
+    toDept: Department.CENTRAL,
     transferDate: "2025-02-12",
     note: "ย้ายเนื่องจากปรับผังองค์กร",
     approvedBy: "หัวหน้าฝ่ายบุคคล"
   },
   {
     id: "TR-2568-002",
-    assetId: "AST-OFF-002", // เก้าอี้ CEO
-    fromDept: "จัดซื้อ",
-    toDept: "บริหาร",
+    assetId: "AST-OFF-002", 
+    fromDept: Department.ADMIN_SUPPORT, 
+    toDept: Department.DIRECTOR,
     transferDate: "2025-01-20",
     note: "ส่งมอบทรัพย์สินใหม่",
   }

@@ -621,4 +621,83 @@ export const mockMenus: MockMenu[] = [
         groupCode: "G13",
         groupName: "ระบบบริหารสินทรัพย์ถาวร"
     },
+
+    // --- กลุ่ม G14: ระบบวัสดุคงคลัง ---
+    {
+        id: 52,
+        code: "G14",
+        type: "GROUP",
+        label: "ระบบวัสดุคงคลัง",
+        href: null,
+        icon: "FaBox",
+        seq: "1000",
+        groupCode: null,
+        groupName: null
+    },
+    {
+        id: 53,
+        code: "INALL",
+        type: "MENU",
+        label: "หน้าหลัก",
+        href: "/inventory/index",
+        icon: null,
+        seq: "1001",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    },
+    {
+        id: 54,
+        code: "INSET",
+        type: "MENU",
+        label: "ข้อมูลวัสดุ",
+        href: "/inventory/item",
+        icon: null,
+        seq: "1002",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    },
+    {
+        id: 55,
+        code: "INREC",
+        type: "MENU",
+        label: "รับเข้าวัสดุ",
+        href: "/inventory/receive",
+        icon: null,
+        seq: "1003",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    },
+    {
+        id: 56,
+        code: "INISSUE",
+        type: "MENU",
+        label: "เบิกจ่ายวัสดุ",
+        href: "/inventory/issue",
+        icon: null,
+        seq: "1004",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    },
+    {
+        id: 57,
+        code: "IN",
+        type: "MENU",
+        label: "คงคลัง/ตรวจนับวัสดุ",
+        href: "/inventory/stock",
+        icon: null,
+        seq: "1005",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    },
+    {
+        id: 58,
+        code: "INREPORT",
+        type: "MENU",
+        label: "รายงานวัสดุคงคลัง",
+        href: "/inventory/reports",
+        icon: null,
+        seq: "1006",
+        groupCode: "G14",
+        groupName: "ระบบวัสดุคงคลัง"
+    }
 ];
