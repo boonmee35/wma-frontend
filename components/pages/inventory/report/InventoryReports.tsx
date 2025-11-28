@@ -237,9 +237,11 @@ export default function InventoryReportsPage() {
   ];
 
   return (
-    <PageContentLayout title="รายงานสารสนเทศพัสดุ (Inventory Reports)">
-      <div className="flex flex-col md:flex-row md:items-center justify-end gap-3 mb-6">
-        <ActionBtn 
+    <PageContentLayout 
+      title="รายงานสารสนเทศพัสดุ (Inventory Reports)"
+      actions={
+        <div className="flex gap-2">
+          <ActionBtn 
           variant="secondary" 
           onClick={() => window.print()} 
           icon={<Printer size={16} />}
@@ -253,7 +255,9 @@ export default function InventoryReportsPage() {
         >
           ส่งออก Excel
         </ActionBtn>
-      </div>
+        </div>
+      }
+    >
 
       {/* Tabs Navigation */}
       <div className="flex flex-wrap gap-2 border-b border-slate-200 mb-6">
