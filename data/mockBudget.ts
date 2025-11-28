@@ -1,11 +1,11 @@
 export const mockBudget = [
     {
         id: "1", // สมมติว่ามี ID
-        year: "2567",
+        year: "2568",
         type: "งบดำเนินงาน",
         typeCode: "OPEX", // Code สำหรับ Select
         name: "ค่าวัสดุสำนักงาน",
-        projectCode: "BUD-67-001",
+        projectCode: "BUD-68-001",
         amount: 500000,
         balance: 120000,
         department: "ฝ่ายจัดซื้อ",
@@ -15,11 +15,11 @@ export const mockBudget = [
     },
     {
         id: "2",
-        year: "2567",
+        year: "2568",
         type: "งบลงทุน",
         typeCode: "CAPEX",
         name: "ค่าครุภัณฑ์คอมพิวเตอร์",
-        projectCode: "BUD-67-002",
+        projectCode: "BUD-68-002",
         amount: 2800000,
         balance: 2800000,
         department: "ฝ่ายเทคโนโลยีสารสนเทศ",
@@ -29,11 +29,11 @@ export const mockBudget = [
     },
     {
         id: "3",
-        year: "2567",
+        year: "2568",
         type: "งบรายจ่ายอื่น",
         typeCode: "OTHER",
         name: "ค่าจ้างเหมาบริการ",
-        projectCode: "BUD-67-003",
+        projectCode: "BUD-68-003",
         amount: 800000,
         balance: 400000,
         department: "ฝ่ายเลขาธิการ",

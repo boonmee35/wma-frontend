@@ -57,7 +57,7 @@ export default function BudgetForm() {
           </>
         }
       >
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
           {/* Card 1: ข้อมูลหลัก */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] border-b pb-2 mb-4">

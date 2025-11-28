@@ -198,7 +198,7 @@ export default function CreatePlan() {
           </>
         }
       >
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="space-y-6">
           {/* --- Section 1: อ้างอิงงบประมาณ --- */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] border-b pb-2 mb-4 flex items-center gap-2">
@@ -217,7 +217,7 @@ export default function CreatePlan() {
               <Select
                 name="prRef"
                 control={control}
-                label="เลือกโครงการ/รายการ (จากบันทึกคำขอ PR) *"
+                label="เลือกโครงการ/รายการ (จากบันทึกคำขอ PR)"
                 required
                 options={mockPrs.map((pr) => ({
                   label: `[${pr.id}] ${pr.subject}`,
@@ -256,7 +256,7 @@ export default function CreatePlan() {
                 <Input
                   name="projectName"
                   control={control}
-                  label="ชื่อรายการที่ซื้อ/จ้าง (Subject) *"
+                  label="ชื่อรายการที่ซื้อ/จ้าง (Subject)"
                   required
                   placeholder="ระบุชื่อเครื่องคอมพิวเตอร์..."
                 />
@@ -265,7 +265,7 @@ export default function CreatePlan() {
                 <Input
                   name="amount"
                   control={control}
-                  label="วงเงินงบประมาณตามแผน (บาท) *"
+                  label="วงเงินงบประมาณตามแผน (บาท)"
                   type="number"
                   required
                   decimalPlaces={2}
@@ -278,7 +278,7 @@ export default function CreatePlan() {
                 <Select
                   name="method"
                   control={control}
-                  label="วิธีจัดหา (คาดการณ์) *"
+                  label="วิธีจัดหา (คาดการณ์)"
                   required
                   options={[
                     { label: "e-Bidding", value: "e-Bidding" },

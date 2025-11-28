@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
+import PageContentLayout from "@/components/layout/PageContentLayout";
 import {
   Save,
   RotateCcw,
@@ -8,9 +9,8 @@ import {
   CheckSquare,
   MousePointer2,
   Square,
-  ChevronDown,
 } from "lucide-react";
-import ActionBtn from "@/components/buttons/ActionBtn";
+import ActionButton from "@/components/buttons/ActionBtn";
 import Select from "@/components/form/Select";
 import Input from "@/components/form/input/InputField";
 
@@ -190,35 +190,30 @@ export default function EditPlan({ id }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20 font-sans">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        {/* Header Layout */}
-        <div className="bg-white border-b sticky top-0 z-30 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900 truncate">
-              แก้ไขแผนจัดซื้อจัดจ้าง (Edit Annual Plan)
-            </h1>
-            <div className="flex items-center gap-3">
-              <ActionBtn
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <PageContentLayout
+        title="แก้ไขแผนจัดซื้อจัดจ้าง (Edit Annual Plan)"
+        actions={
+          <>
+            <ActionButton
                 type="button"
                 variant="secondary"
                 icon={<RotateCcw size={16} />}
                 onClick={() => reset()} // Reset จะกลับไปค่า defaultValues หรือค่าที่ reset ล่าสุด
               >
                 ล้างข้อมูล
-              </ActionBtn>
-              <ActionBtn
+            </ActionButton>
+            <ActionButton
                 type="submit"
                 variant="primary"
                 icon={<Save size={16} />}
               >
                 บันทึกการแก้ไข
-              </ActionBtn>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto space-y-6 p-6">
+            </ActionButton>
+          </>
+        }
+      >
+        <div className="space-y-6">
           {/* --- Section 1: อ้างอิงงบประมาณ --- */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] border-b pb-2 mb-4 flex items-center gap-2">
@@ -237,7 +232,7 @@ export default function EditPlan({ id }: Props) {
               <Select
                 name="prRef"
                 control={control}
-                label="เลือกโครงการ/รายการ (จากบันทึกคำขอ PR) *"
+                label="เลือกโครงการ/รายการ (จากบันทึกคำขอ PR)"
                 required
                 options={mockPrs.map((pr) => ({
                   label: `[${pr.id}] ${pr.subject}`,
@@ -276,7 +271,7 @@ export default function EditPlan({ id }: Props) {
                 <Input
                   name="projectName"
                   control={control}
-                  label="ชื่อรายการที่ซื้อ/จ้าง (Subject) *"
+                  label="ชื่อรายการที่ซื้อ/จ้าง (Subject)"
                   required
                   placeholder="ระบุชื่อเครื่องคอมพิวเตอร์..."
                 />
@@ -285,7 +280,7 @@ export default function EditPlan({ id }: Props) {
                 <Input
                   name="amount"
                   control={control}
-                  label="วงเงินงบประมาณตามแผน (บาท) *"
+                  label="วงเงินงบประมาณตามแผน (บาท)"
                   type="number"
                   required
                   decimalPlaces={2}
@@ -298,7 +293,7 @@ export default function EditPlan({ id }: Props) {
                 <Select
                   name="method"
                   control={control}
-                  label="วิธีจัดหา (คาดการณ์) *"
+                  label="วิธีจัดหา (คาดการณ์)"
                   required
                   options={[
                     { label: "e-Bidding", value: "e-Bidding" },
@@ -488,7 +483,7 @@ export default function EditPlan({ id }: Props) {
             </div>
           </div>
         </div>
-      </form>
-    </div>
+      </PageContentLayout>
+    </form>
   );
 }

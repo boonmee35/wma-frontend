@@ -51,7 +51,7 @@ export default function ProjectList() {
 
   return (
     <PageContentLayout
-      title="3. สร้างและบริหารโครงการ (Project Management)"
+      title="สร้างและบริหารโครงการ (Project Management)"
       actions={
         <ActionBtn
           href="/procurement/project/create"
