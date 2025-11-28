@@ -263,11 +263,12 @@ export default function InventoryForm({ editId }: InventoryFormProps) {
                 
                 <Select
                   name="category"
-                  label="หมวดหมู่ *"
+                  label="หมวดหมู่"
                   control={control}
                   options={categoryOptions}
                   error={!!errors.category}
                   errorMessage={errors.category?.message}
+                  required
                 />
                 
                 <FormInput name="baseUnit" label="หน่วยนับหลัก (Base Unit)" placeholder="หน่วยเล็กสุดที่ใช้ตัดสต็อก" register={register} error={errors.baseUnit} required />
