@@ -10,6 +10,7 @@ export interface PurchaseOrder {
   poNo: string;
   poDate: string;
   refConsiderationId: string; // Changed from refPR
+  refPrId?: string; // เพิ่มฟิลด์สำหรับอ้างอิง PR
   projectName: string;
   vendor: {
     name: string;
@@ -34,6 +35,7 @@ export const mockPoData: PurchaseOrder[] = [
     poNo: "PO-68-12-001",
     poDate: "2024-11-30",
     refConsiderationId: "CON-68-015",
+    refPrId: "PR-2568-001", // อ้างอิง PR สำหรับโครงการ Server
     projectName: "ซื้อเครื่องคอมพิวเตอร์แม่ข่าย (Server) จำนวน 2 ชุด",
     vendor: {
       name: "บริษัท คอมพิวเตอร์ โซลูชั่น จำกัด (มหาชน)",
@@ -64,6 +66,7 @@ export const mockPoData: PurchaseOrder[] = [
     poNo: "PO-68-12-002",
     poDate: "2024-12-01",
     refConsiderationId: "CON-68-016",
+    refPrId: "PR-2568-002", // อ้างอิง PR สำหรับโครงการวัสดุสำนักงาน
     projectName: "ขออนุมัติจัดซื้อวัสดุสำนักงานสำหรับไตรมาส 1",
     vendor: {
       name: "บริษัท ออฟฟิศซัพพลาย แอนด์ เซอร์วิส จำกัด",

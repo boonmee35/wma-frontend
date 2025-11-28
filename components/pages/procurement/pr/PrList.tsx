@@ -61,7 +61,7 @@ export default function PrList() {
 
   return (
     <PageContentLayout
-      title="6. รายการคำขอจัดซื้อ/จัดจ้าง (PR List)"
+      title="รายการคำขอจัดซื้อ/จัดจ้าง (PR List)"
       actions={
         <ActionBtn
           href="/procurement/pr/create"

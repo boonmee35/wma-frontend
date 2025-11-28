@@ -55,7 +55,7 @@ export default function BudgetListPage() {
 
   return (
     <PageContentLayout
-      title="1. จัดทำงบประมาณ (Budget Planning)"
+      title="จัดทำงบประมาณ (Budget Planning)"
       actions={
         <ActionButton
           href="/procurement/budget/create"

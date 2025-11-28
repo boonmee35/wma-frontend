@@ -187,14 +187,6 @@ export default function EditPrForm({ id }: Props) {
             <ActionBtn
               type="button"
               variant="secondary"
-              icon={<ArrowLeft size={16} />}
-              onClick={() => router.back()}
-            >
-              ย้อนกลับ
-            </ActionBtn>
-            <ActionBtn
-              type="button"
-              variant="secondary"
               icon={<RotateCcw size={18} />}
               onClick={() => {
                 const prData = getPrById(id);
@@ -213,7 +205,7 @@ export default function EditPrForm({ id }: Props) {
           </div>
         }
       >
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="space-y-6">
           {/* 1. ข้อมูลทั่วไปและแหล่งเงิน */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] flex items-center gap-2 border-b pb-3 mb-4">

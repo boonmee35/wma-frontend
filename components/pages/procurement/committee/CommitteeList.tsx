@@ -67,7 +67,7 @@ export default function CommitteeListPage() {
 
   return (
     <PageContentLayout
-      title="4. แต่งตั้งคณะกรรมการ (Committee Appointment)"
+      title="แต่งตั้งคณะกรรมการ (Committee Appointment)"
       actions={
         <ActionButton href="/procurement/appoint/create" variant="primary" icon={<UserPlus size={16} />}>
           ตั้งคณะกรรมการ

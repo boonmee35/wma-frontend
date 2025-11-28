@@ -5,6 +5,13 @@ import { useParams, useRouter } from "next/navigation";
 import { getPoById, PurchaseOrder } from "@/data/mockPo";
 import { bahttext } from "bahttext";
 import Image from "next/image";
+import { Sarabun } from "next/font/google";
+
+const sarabunFont = Sarabun({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["thai", "latin"],
+  display: "swap",
+});
 
 const getThaiBahtText = (amount: number | string): string => {
   return bahttext(amount);
@@ -16,18 +23,21 @@ export default function PurchaseOrderPrintPage() {
   const { id } = params;
 
   const [poData, setPoData] = useState<PurchaseOrder | null>(null);
+  const [showPrRef, setShowPrRef] = useState(true);
 
   useEffect(() => {
     if (id) {
       const data = getPoById(String(id));
       if (data) {
         setPoData(data);
+        // ตั้งค่าเริ่มต้นให้แสดง PR ถ้ามีข้อมูลอยู่
+        setShowPrRef(!!data.refPrId);
       } else {
         alert("ไม่พบข้อมูลใบสั่งซื้อ");
         router.back();
       }
     }
-  }, [id, router]);
+  }, [id, router, setShowPrRef]);
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -60,16 +70,29 @@ export default function PurchaseOrderPrintPage() {
   const calculatedGrandTotal = subtotal + calculatedVat;
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 flex flex-col items-center font-sans">
+    <div className="min-h-screen bg-gray-100 p-8 flex flex-col items-center print:p-0 print:bg-white">
       {/* --- Toolbar (จะไม่แสดงตอน Print) --- */}
       <div className="w-full max-w-[210mm] flex justify-between items-center mb-6 print:hidden">
         <h2 className="text-lg font-bold text-gray-700">
           ตัวอย่างเอกสารก่อนพิมพ์
         </h2>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-4">
+          {/* Checkbox for toggling PR reference */}
+          {poData.refPrId && (
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showPrRef}
+                onChange={(e) => setShowPrRef(e.target.checked)}
+                className="w-4 h-4 rounded text-[#003B71] focus:ring-[#003B71] border-gray-300"
+              />
+              แสดงเลขที่อ้างอิง PR
+            </label>
+          )}
+
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-2 bg-[#003B71] text-white rounded-lg shadow hover:bg-[#002a52] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-[#003B71] text-white rounded-lg shadow-md hover:bg-[#002a52] transition-colors"
           >
             <Printer size={18} /> สั่งพิมพ์เอกสาร
           </button>
@@ -80,7 +103,9 @@ export default function PurchaseOrderPrintPage() {
       <div
         id="printable-paper"
         ref={printRef}
-        className="bg-white shadow-2xl print:shadow-none w-[210mm] min-h-[297mm] p-[20mm] text-black text-sm relative print:w-full print:absolute print:top-0 print:left-0"
+        // แก้ไข: เปลี่ยน print:fixed กลับเป็น print:absolute เพื่อไม่ให้มันทำซ้ำทุกหน้า
+        // แก้ไข: ยังคง print:overflow-hidden ไว้ เพื่อตัดส่วนเกินท้ายกระดาษทิ้ง
+        className={`${sarabunFont.className} bg-white shadow-2xl print:shadow-none w-[210mm] min-h-[297mm] flex flex-col p-[20mm] text-black text-sm relative print:w-[210mm] print:absolute print:top-0 print:left-0 print:h-[297mm] print:overflow-hidden`}
       >
         {/* 1. Header */}
         <div className="flex justify-between items-start border-b-2 border-gray-800 pb-4 mb-6">
@@ -143,6 +168,12 @@ export default function PurchaseOrderPrintPage() {
               <span className="text-gray-500">วันที่ (Date):</span>
               <span>{new Date(poData.poDate).toLocaleDateString("th-TH")}</span>
             </div>
+            {poData.refPrId && showPrRef && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">อ้างอิงใบขอซื้อ (Ref PR):</span>
+                <span className="font-bold">{poData.refPrId}</span>
+              </div>
+            )}
             <div className="border-t my-2"></div>
             <div className="flex justify-between">
               <span className="text-gray-500">เงื่อนไขชำระเงิน:</span>
@@ -160,23 +191,47 @@ export default function PurchaseOrderPrintPage() {
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-[#003B71] text-white text-xs uppercase">
-                <th className="border border-gray-600 py-2 px-2 w-12 text-center">ลำดับ</th>
-                <th className="border border-gray-600 py-2 px-4 text-left">รายการ</th>
-                <th className="border border-gray-600 py-2 px-2 w-20 text-center">จำนวน</th>
-                <th className="border border-gray-600 py-2 px-2 w-20 text-center">หน่วย</th>
-                <th className="border border-gray-600 py-2 px-2 w-24 text-right">ราคา/หน่วย</th>
-                <th className="border border-gray-600 py-2 px-2 w-28 text-right">จำนวนเงิน</th>
+                <th className="border border-gray-600 py-2 px-2 w-12 text-center print:bg-[#003B71] print:text-white">
+                  ลำดับ
+                </th>
+                <th className="border border-gray-600 py-2 px-4 text-left print:bg-[#003B71] print:text-white">
+                  รายการ
+                </th>
+                <th className="border border-gray-600 py-2 px-2 w-20 text-center print:bg-[#003B71] print:text-white">
+                  จำนวน
+                </th>
+                <th className="border border-gray-600 py-2 px-2 w-20 text-center print:bg-[#003B71] print:text-white">
+                  หน่วย
+                </th>
+                <th className="border border-gray-600 py-2 px-2 w-24 text-right print:bg-[#003B71] print:text-white">
+                  ราคา/หน่วย
+                </th>
+                <th className="border border-gray-600 py-2 px-2 w-28 text-right print:bg-[#003B71] print:text-white">
+                  จำนวนเงิน
+                </th>
               </tr>
             </thead>
             <tbody>
               {poData.items.map((item, index) => (
                 <tr key={item.id} className="even:bg-gray-50">
-                  <td className="border border-gray-300 py-2 px-2 text-center">{index + 1}</td>
-                  <td className="border border-gray-300 py-2 px-4">{item.name}</td>
-                  <td className="border border-gray-300 py-2 px-2 text-center">{item.qty}</td>
-                  <td className="border border-gray-300 py-2 px-2 text-center">{item.unit}</td>
-                  <td className="border border-gray-300 py-2 px-2 text-right">{item.price.toLocaleString()}</td>
-                  <td className="border border-gray-300 py-2 px-2 text-right">{(item.qty * item.price).toLocaleString()}</td>
+                  <td className="border border-gray-300 py-2 px-2 text-center">
+                    {index + 1}
+                  </td>
+                  <td className="border border-gray-300 py-2 px-4">
+                    {item.name}
+                  </td>
+                  <td className="border border-gray-300 py-2 px-2 text-center">
+                    {item.qty}
+                  </td>
+                  <td className="border border-gray-300 py-2 px-2 text-center">
+                    {item.unit}
+                  </td>
+                  <td className="border border-gray-300 py-2 px-2 text-right">
+                    {item.price.toLocaleString()}
+                  </td>
+                  <td className="border border-gray-300 py-2 px-2 text-right">
+                    {(item.qty * item.price).toLocaleString()}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -188,21 +243,39 @@ export default function PurchaseOrderPrintPage() {
           <div className="flex-1 space-y-4">
             <div className="bg-gray-100 p-3 rounded border border-gray-300">
               <p className="text-xs text-gray-500 mb-1">จำนวนเงินตัวอักษร</p>
-              <p className="font-bold text-gray-800">({getThaiBahtText(calculatedGrandTotal)})</p>
+              <p className="font-bold text-gray-800">
+                ({getThaiBahtText(calculatedGrandTotal)})
+              </p>
             </div>
           </div>
           <div className="w-64">
             <div className="flex justify-between py-1 border-b border-gray-300">
               <span className="font-semibold text-gray-600">รวมเป็นเงิน</span>
-              <span className="font-bold">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              <span className="font-bold">
+                {subtotal.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                })}
+              </span>
             </div>
             <div className="flex justify-between py-1 border-b border-gray-300">
-              <span className="font-semibold text-gray-600">ภาษีมูลค่าเพิ่ม 7%</span>
-              <span className="font-bold text-red-600">{calculatedVat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              <span className="font-semibold text-gray-600">
+                ภาษีมูลค่าเพิ่ม 7%
+              </span>
+              <span className="font-bold text-red-600">
+                {calculatedVat.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                })}
+              </span>
             </div>
             <div className="flex justify-between py-3 border-b-2 border-black mt-1 bg-gray-50 px-2">
-              <span className="font-extrabold text-[#003B71]">จำนวนเงินสุทธิ</span>
-              <span className="font-extrabold text-[#003B71]">{calculatedGrandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              <span className="font-extrabold text-[#003B71]">
+                จำนวนเงินสุทธิ
+              </span>
+              <span className="font-extrabold text-[#003B71]">
+                {calculatedGrandTotal.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                })}
+              </span>
             </div>
           </div>
         </div>
@@ -212,43 +285,64 @@ export default function PurchaseOrderPrintPage() {
           <div className="grid grid-cols-2 gap-4 text-center">
             <div className="pt-8 px-4">
               <div className="border-b border-dotted border-gray-400 mb-2 w-full h-8"></div>
-              <p className="font-bold">(..................................................)</p>
+              <p className="font-bold">
+                (..................................................)
+              </p>
               <p className="text-xs text-gray-500">ผู้ขาย</p>
-              <p className="text-xs text-gray-500 mt-1">วันที่ ...../...../..........</p>
+              <p className="text-xs text-gray-500 mt-1">
+                วันที่ ...../...../..........
+              </p>
             </div>
             <div className="pt-8 px-4">
               <div className="border-b border-dotted border-gray-400 mb-2 w-full h-8"></div>
               <p className="font-bold">({poData.authorizedSigner})</p>
               <p className="text-xs text-gray-500">{poData.signerPosition}</p>
-              <p className="text-xs text-gray-500 mt-1">วันที่ ...../...../..........</p>
+              <p className="text-xs text-gray-500 mt-1">
+                วันที่ ...../...../..........
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       <style jsx global>{`
+        @page {
+          size: A4 portrait;
+          margin: 0mm;
+        }
+
         @media print {
-          @page {
-            size: A4;
+          html,
+          body {
+            width: 210mm;
+            height: 297mm;
             margin: 0;
+            padding: 0;
           }
+
           body * {
             visibility: hidden;
           }
+
           #printable-paper,
           #printable-paper * {
             visibility: visible;
           }
+
           #printable-paper {
             position: absolute;
             left: 0;
             top: 0;
-            width: 100%;
-            margin: 0;
+            width: 210mm;
+            height: 297mm;
             padding: 20mm;
+            margin: 0;
+            box-sizing: border-box;
           }
-          nav, header, footer {
-            display: none !important;
+
+          * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
         }
       `}</style>

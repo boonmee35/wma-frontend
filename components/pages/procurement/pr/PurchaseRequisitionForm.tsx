@@ -186,14 +186,6 @@ export default function PurchaseRequisitionForm() {
           <div className="flex items-center gap-2">
             <ActionBtn
               type="button"
-              variant="ghost"
-              icon={<Printer size={18} />}
-              onClick={() => window.print()}
-            >
-              พิมพ์แบบฟอร์ม
-            </ActionBtn>
-            <ActionBtn
-              type="button"
               variant="secondary"
               icon={<RotateCcw size={18} />}
               onClick={() => reset()}
@@ -210,7 +202,7 @@ export default function PurchaseRequisitionForm() {
           </div>
         }
       >
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="space-y-6">
           {/* 1. ข้อมูลทั่วไปและแหล่งเงิน */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
             <h4 className="text-lg font-bold text-[#003B71] border-b pb-3 mb-4 flex items-center gap-2">
